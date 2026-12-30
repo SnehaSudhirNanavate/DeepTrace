@@ -1,0 +1,93 @@
+import React from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { ArrowUpRight, Menu, Radio, Upload } from 'lucide-react'
+import Logo from './Logo'
+
+export default function Navbar({ onToggleSidebar, backendStatus }) {
+  const location = useLocation()
+  const isLanding = location.pathname === '/'
+
+  return (
+    <header className="sticky top-0 z-40 h-14 border-b border-[#2b2a25] bg-void/90 backdrop-blur-md">
+      <div className="h-full max-w-[1600px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          {!isLanding && (
+            <button
+              onClick={onToggleSidebar}
+              className="lg:hidden p-1.5 rounded-lg text-bone-300 hover:text-white hover:bg-[#24231e] transition"
+              aria-label="Toggle sidebar"
+            >
+              <Menu className="w-5 h-5" strokeWidth={1.75} />
+            </button>
+          )}
+          <Link to="/" className="hover:opacity-90 transition">
+            <Logo size={32} subtitle={!isLanding} />
+          </Link>
+        </div>
+
+        {isLanding ? (
+          <nav className="hidden md:flex items-center gap-7 text-[13px] font-medium text-bone-300">
+            <a href="#capabilities" className="hover:text-bone-100 transition">Capabilities</a>
+            <a href="#pipeline" className="hover:text-bone-100 transition">Methodology</a>
+            <Link to="/dashboard" className="hover:text-bone-100 transition">Console</Link>
+            <Link to="/live" className="hover:text-bone-100 transition">Live Monitor</Link>
+            <Link to="/about" className="hover:text-bone-100 transition">Documentation</Link>
+          </nav>
+        ) : (
+          <div className="hidden md:flex items-center gap-2 text-[11px] font-mono">
+            <span
+              className={`cyber-badge ${
+                backendStatus === 'online'
+                  ? 'border-sage-500/30 bg-sage-500/10 text-sage-300'
+                  : backendStatus === 'offline'
+                  ? 'border-rust-500/30 bg-rust-500/10 text-rust-300'
+                  : 'border-[#35342d] bg-[#24231e] text-bone-300'
+              }`}
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  backendStatus === 'online'
+                    ? 'bg-sage-400'
+                    : backendStatus === 'offline'
+                    ? 'bg-rust-400'
+                    : 'bg-slate-400'
+                }`}
+              />
+              {backendStatus === 'online'
+                ? 'API Connected'
+                : backendStatus === 'offline'
+                ? 'API Offline'
+                : 'Connecting'}
+            </span>
+          </div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {isLanding ? (
+            <>
+              <Link to="/dashboard" className="btn-ghost hidden sm:inline-flex py-1.5 px-3 text-[13px]">
+                Open Console
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </Link>
+              <Link to="/analyze" className="btn-primary py-1.5 px-3.5 text-[13px]">
+                <Upload className="w-3.5 h-3.5" strokeWidth={1.75} />
+                Analyze Media
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link to="/live" className="btn-secondary hidden sm:inline-flex py-1.5 px-3 text-xs">
+                <Radio className="w-3.5 h-3.5 text-brass-400" strokeWidth={1.75} />
+                Live
+              </Link>
+              <Link to="/analyze" className="btn-primary py-1.5 px-3.5 text-xs">
+                <Upload className="w-3.5 h-3.5" strokeWidth={1.75} />
+                New Scan
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    </header>
+  )
+}
