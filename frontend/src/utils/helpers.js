@@ -42,47 +42,47 @@ export function getClassificationMeta(classification) {
     return {
       label: 'LIKELY AUTHENTIC',
       shortLabel: 'Likely Authentic',
-      color: 'text-sage-300',
-      border: 'border-emerald-300',
-      bg: 'bg-emerald-50',
-      bar: 'bg-sage-400',
-      hex: '#16a34a',
+      color: 'text-emerald-300',
+      border: 'border-emerald-400/35',
+      bg: 'bg-emerald-500/10',
+      bar: 'bg-emerald-400',
+      hex: '#10b981',
     }
   }
   if (classification && classification.includes('SUSPICIOUS')) {
     return {
       label: 'SUSPICIOUS / POTENTIALLY MANIPULATED',
       shortLabel: 'Suspicious',
-      color: 'text-rust-300',
-      border: 'border-red-300',
-      bg: 'bg-red-50',
-      bar: 'bg-rust-400',
-      hex: '#dc2626',
+      color: 'text-rose-300',
+      border: 'border-rose-400/35',
+      bg: 'bg-rose-500/10',
+      bar: 'bg-rose-400',
+      hex: '#f43f5e',
     }
   }
   return {
     label: 'INCONCLUSIVE',
     shortLabel: 'Inconclusive',
-    color: 'text-amber-800',
-    border: 'border-amber-300',
-    bg: 'bg-amber-50',
+    color: 'text-amber-300',
+    border: 'border-amber-400/35',
+    bg: 'bg-amber-500/10',
     bar: 'bg-amber-400',
-    hex: '#0f766e',
+    hex: '#22d3ee',
   }
 }
 
 export function getScoreColor(score) {
-  if (score === null || score === undefined) return 'text-bone-300'
-  if (score >= 70) return 'text-sage-300'
-  if (score >= 52) return 'text-amber-800'
-  return 'text-rust-300'
+  if (score === null || score === undefined) return 'text-slate-400'
+  if (score >= 70) return 'text-emerald-300'
+  if (score >= 52) return 'text-amber-300'
+  return 'text-rose-300'
 }
 
 export function getScoreBarColor(score) {
-  if (score === null || score === undefined) return 'bg-slate-300'
-  if (score >= 70) return 'from-sage-500 to-brass-400'
+  if (score === null || score === undefined) return 'bg-slate-700'
+  if (score >= 70) return 'from-emerald-500 to-cyan-400'
   if (score >= 52) return 'from-amber-500 to-yellow-400'
-  return 'from-rust-500 to-orange-400'
+  return 'from-rose-500 to-orange-400'
 }
 
 export function pearsonCorrelation(xs, ys) {

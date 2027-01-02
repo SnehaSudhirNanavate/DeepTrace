@@ -33,23 +33,23 @@ def _render_spectrogram(
         S_db = librosa.amplitude_to_db(np.abs(S), ref=np.max)
 
         fig, ax = plt.subplots(figsize=(8.2, 2.8), dpi=130)
-        fig.patch.set_facecolor("#ffffff")
-        ax.set_facecolor("#f8fafc")
+        fig.patch.set_facecolor("#060b19")
+        ax.set_facecolor("#060b19")
 
         times = librosa.times_like(S_db, sr=sr, hop_length=hop_length)
         freqs = librosa.fft_frequencies(sr=sr, n_fft=n_fft)
-        mesh = ax.pcolormesh(times, freqs, S_db, shading="auto", cmap="viridis", vmin=-80, vmax=0)
-        ax.set_ylabel("Frequency (Hz)", color="#475569", fontsize=8)
-        ax.set_xlabel("Time (s)", color="#475569", fontsize=8)
-        ax.set_title("Log-Magnitude Spectrogram", color="#0f172a", fontsize=9.5, fontweight="bold", pad=8)
+        mesh = ax.pcolormesh(times, freqs, S_db, shading="auto", cmap="magma", vmin=-80, vmax=0)
+        ax.set_ylabel("Frequency (Hz)", color="#94a3b8", fontsize=8)
+        ax.set_xlabel("Time (s)", color="#94a3b8", fontsize=8)
+        ax.set_title("Log-Magnitude Spectrogram", color="#22d3ee", fontsize=9.5, fontweight="bold", pad=8)
         ax.tick_params(colors="#64748b", labelsize=7.5)
         for spine in ax.spines.values():
-            spine.set_color("#cbd5e1")
+            spine.set_color("#1e293b")
         ax.set_ylim(0, min(8000, sr / 2))
 
         cbar = fig.colorbar(mesh, ax=ax, format="%+2.0f dB", pad=0.02)
         cbar.ax.tick_params(colors="#64748b", labelsize=7)
-        cbar.outline.set_edgecolor("#cbd5e1")
+        cbar.outline.set_edgecolor("#1e293b")
 
         plt.tight_layout()
         buf = io.BytesIO()
@@ -114,7 +114,7 @@ def analyze_audio(
             "available": False,
             "reason": f"Librosa failed to load audio: {exc}",
             "score": None,
-        } 
+        }
 
     if y.size == 0 or len(y) < 512:
         return {

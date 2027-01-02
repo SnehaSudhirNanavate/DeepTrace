@@ -89,20 +89,20 @@ export default function WebcamView({ webcam }) {
     const v = liveScreening?.verdict || 'INCONCLUSIVE'
     if (v === 'LIKELY AUTHENTIC') {
       return {
-        cls: 'border-emerald-300 bg-emerald-50 text-sage-300',
+        cls: 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300',
         Icon: ShieldCheck,
         text: 'LIKELY AUTHENTIC',
       }
     }
     if (v.includes('SUSPICIOUS')) {
       return {
-        cls: 'border-red-300 bg-red-50 text-rust-300',
+        cls: 'border-rose-400/35 bg-rose-500/10 text-rose-300',
         Icon: ShieldAlert,
         text: 'SUSPICIOUS / POTENTIAL ANOMALY',
       }
     }
     return {
-      cls: 'border-teal-300 bg-teal-50 text-brass-300',
+      cls: 'border-cyan-400/35 bg-cyan-500/15 text-cyan-300',
       Icon: AlertCircle,
       text: 'INCONCLUSIVE',
     }
@@ -112,10 +112,10 @@ export default function WebcamView({ webcam }) {
   const BadgeIcon = badge.Icon
 
   const tokenRoleStyle = (role) => {
-    if (role === 'filler') return 'border-emerald-300 bg-emerald-50 text-sage-300'
-    if (role === 'formal') return 'border-red-300 bg-red-50 text-rust-300'
-    if (role === 'number') return 'border-teal-300 bg-teal-50 text-brass-300'
-    return 'border-slate-200 bg-navy-950 text-bone-100'
+    if (role === 'filler') return 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300'
+    if (role === 'formal') return 'border-rose-400/35 bg-rose-500/10 text-rose-300'
+    if (role === 'number') return 'border-cyan-400/35 bg-cyan-500/15 text-cyan-300'
+    return 'border-slate-800/80 bg-navy-950 text-slate-100'
   }
 
   return (
@@ -129,32 +129,32 @@ export default function WebcamView({ webcam }) {
               {badge.text}
             </span>
             {liveScreening?.compositeScore !== null && liveScreening?.compositeScore !== undefined && (
-              <span className="text-xs font-mono text-bone-300">
-                Composite indicator: <strong className="text-bone-100">{liveScreening.compositeScore}%</strong>
+              <span className="text-xs font-mono text-slate-400">
+                Composite indicator: <strong className="text-slate-100">{liveScreening.compositeScore}%</strong>
               </span>
             )}
           </div>
-          <p className="text-xs text-bone-300 leading-relaxed">
+          <p className="text-xs text-slate-400 leading-relaxed">
             {(liveScreening?.reasons || []).join(' ')}
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-2.5 shrink-0">
           <div className="glass-subtle px-3 py-2 text-center min-w-[92px]">
-            <div className="text-[9px] font-mono uppercase text-bone-400">Lip-Sync</div>
-            <div className="text-sm font-display font-semibold text-brass-300 mt-0.5">
+            <div className="text-[9px] font-mono uppercase text-slate-400">Lip-Sync</div>
+            <div className="text-sm font-display font-semibold text-cyan-300 mt-0.5">
               {syncScore !== null ? `${syncScore}%` : '—'}
             </div>
           </div>
           <div className="glass-subtle px-3 py-2 text-center min-w-[92px]">
-            <div className="text-[9px] font-mono uppercase text-bone-400">Voice Signal</div>
-            <div className="text-sm font-display font-semibold text-bone-100 mt-0.5">
+            <div className="text-[9px] font-mono uppercase text-slate-400">Voice Signal</div>
+            <div className="text-sm font-display font-semibold text-slate-100 mt-0.5">
               {voiceStats?.score !== null ? `${voiceStats.score}%` : '—'}
             </div>
           </div>
           <div className="glass-subtle px-3 py-2 text-center min-w-[92px]">
-            <div className="text-[9px] font-mono uppercase text-bone-400">Text Style</div>
-            <div className="text-sm font-display font-semibold text-bone-100 mt-0.5">
+            <div className="text-[9px] font-mono uppercase text-slate-400">Text Style</div>
+            <div className="text-sm font-display font-semibold text-slate-100 mt-0.5">
               {styleStats?.styleScore !== null ? `${styleStats.styleScore}%` : '—'}
             </div>
           </div>
@@ -167,22 +167,22 @@ export default function WebcamView({ webcam }) {
         <div className="xl:col-span-7 glass-panel p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Video className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
-              <h3 className="font-display font-semibold text-bone-100">Live Camera & Landmark Feed</h3>
+              <Video className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
+              <h3 className="font-display font-semibold text-slate-100">Live Camera & Landmark Feed</h3>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-mono">
-              <span className={`cyber-badge ${cameraStatus === 'active' ? 'border-emerald-300 bg-emerald-50 text-sage-300' : 'border-slate-300 bg-slate-100 text-bone-300'}`}>
+              <span className={`cyber-badge ${cameraStatus === 'active' ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300' : 'border-slate-700/70 bg-navy-850/80 text-slate-400'}`}>
                 {cameraStatus === 'active' ? <Camera className="w-3 h-3" /> : <CameraOff className="w-3 h-3" />}
                 CAM: {cameraStatus.toUpperCase()}
               </span>
-              <span className={`cyber-badge ${micStatus === 'active' ? 'border-emerald-300 bg-emerald-50 text-sage-300' : 'border-slate-300 bg-slate-100 text-bone-300'}`}>
+              <span className={`cyber-badge ${micStatus === 'active' ? 'border-emerald-400/35 bg-emerald-500/10 text-emerald-300' : 'border-slate-700/70 bg-navy-850/80 text-slate-400'}`}>
                 {micStatus === 'active' ? <Mic className="w-3 h-3" /> : <MicOff className="w-3 h-3" />}
                 MIC: {micStatus.toUpperCase()}
               </span>
             </div>
           </div>
 
-          <div className="relative rounded-xl overflow-hidden bg-navy-950 border border-slate-200 aspect-video flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden bg-navy-950 border border-slate-800/80 aspect-video flex items-center justify-center">
             <video
               ref={videoRef}
               autoPlay
@@ -195,27 +195,27 @@ export default function WebcamView({ webcam }) {
               className="absolute inset-0 w-full h-full pointer-events-none"
             />
             {!isRunning && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-slate-50">
-                <div className="w-14 h-14 rounded-xl bg-navy-850 border border-slate-200 flex items-center justify-center mb-4">
-                  <ScanFace className="w-7 h-7 text-brass-400" strokeWidth={1.75} />
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-navy-950/75">
+                <div className="w-14 h-14 rounded-xl bg-navy-850 border border-slate-800/80 flex items-center justify-center mb-4">
+                  <ScanFace className="w-7 h-7 text-cyan-400" strokeWidth={1.75} />
                 </div>
-                <p className="font-display font-semibold text-bone-100 text-base">Camera Standby</p>
-                <p className="text-xs text-bone-300 max-w-sm mt-1">
+                <p className="font-display font-semibold text-slate-100 text-base">Camera Standby</p>
+                <p className="text-xs text-slate-400 max-w-sm mt-1">
                   Start live detection to monitor MediaPipe mouth landmarks, voice FFT dynamics, live speech-to-text, and token/phrasing indicators.
                 </p>
               </div>
             )}
             {isRunning && (
-              <div className="absolute top-3 left-3 flex items-center gap-2 bg-white/95 backdrop-blur-md border border-red-300 rounded-md px-2.5 py-1 text-[10px] font-mono text-rust-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-rust-400 animate-pulse" />
+              <div className="absolute top-3 left-3 flex items-center gap-2 bg-navy-950/90 backdrop-blur-md border border-rose-400/35 rounded-md px-2.5 py-1 text-[10px] font-mono text-rose-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-rose-400 animate-pulse" />
                 LIVE
               </div>
             )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-mono text-bone-300">
-              Mode: <strong className="text-brass-300">{detectionMode === 'local_motion_fallback' ? 'Local Motion Fallback (API offline)' : detectionMode}</strong>
+            <span className="text-xs font-mono text-slate-400">
+              Mode: <strong className="text-cyan-300">{detectionMode === 'local_motion_fallback' ? 'Local Motion Fallback (API offline)' : detectionMode}</strong>
             </span>
             <div className="flex items-center gap-3">
               {!isRunning ? (
@@ -226,7 +226,7 @@ export default function WebcamView({ webcam }) {
               ) : (
                 <button
                   onClick={stopDetection}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm bg-red-600 hover:bg-red-700 text-white border border-red-300 transition"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm bg-red-600 hover:bg-red-700 text-white border border-rose-400/35 transition"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                   STOP DETECTION
@@ -236,8 +236,8 @@ export default function WebcamView({ webcam }) {
           </div>
 
           {errorMessage && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-lg border border-red-300 bg-red-50 text-rust-300 text-xs">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rust-400 mt-0.5" />
+            <div className="flex items-start gap-2.5 p-3.5 rounded-lg border border-rose-400/35 bg-rose-500/10 text-rose-300 text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -245,24 +245,24 @@ export default function WebcamView({ webcam }) {
 
         {/* Live Speech Transcript + Tokens Panel (beside webcam) */}
         <div className="xl:col-span-5 glass-panel p-5 flex flex-col min-h-[390px] max-h-[560px]">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
             <div className="flex items-center gap-2">
-              <MessageSquareText className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
-              <h3 className="font-display font-semibold text-bone-100 text-sm">Live Transcript & Tokens</h3>
+              <MessageSquareText className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
+              <h3 className="font-display font-semibold text-slate-100 text-sm">Live Transcript & Tokens</h3>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="inline-flex rounded-md p-0.5 bg-navy-950 border border-slate-200 text-[10px] font-mono">
+              <div className="inline-flex rounded-md p-0.5 bg-navy-950 border border-slate-800/80 text-[10px] font-mono">
                 <button
                   type="button"
                   onClick={() => setTranscriptView('sentences')}
-                  className={`px-2 py-0.5 rounded transition ${transcriptView === 'sentences' ? 'bg-navy-800 text-brass-300' : 'text-bone-400 hover:text-bone-100'}`}
+                  className={`px-2 py-0.5 rounded transition ${transcriptView === 'sentences' ? 'bg-navy-800 text-cyan-300' : 'text-slate-400 hover:text-slate-100'}`}
                 >
                   Text
                 </button>
                 <button
                   type="button"
                   onClick={() => setTranscriptView('tokens')}
-                  className={`px-2 py-0.5 rounded transition ${transcriptView === 'tokens' ? 'bg-navy-800 text-brass-300' : 'text-bone-400 hover:text-bone-100'}`}
+                  className={`px-2 py-0.5 rounded transition ${transcriptView === 'tokens' ? 'bg-navy-800 text-cyan-300' : 'text-slate-400 hover:text-slate-100'}`}
                 >
                   Tokens
                 </button>
@@ -271,16 +271,16 @@ export default function WebcamView({ webcam }) {
                 type="button"
                 onClick={handleCopy}
                 disabled={!fullText}
-                className="p-1.5 rounded-md text-bone-300 hover:text-bone-100 hover:bg-slate-100 disabled:opacity-35 transition"
+                className="p-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-navy-850/80 disabled:opacity-35 transition"
                 title="Copy transcript"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-sage-400" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
               <button
                 type="button"
                 onClick={clearTranscript}
                 disabled={!transcriptEntries.length && !interimTranscript}
-                className="p-1.5 rounded-md text-bone-300 hover:text-rust-300 hover:bg-red-50 disabled:opacity-35 transition"
+                className="p-1.5 rounded-md text-slate-400 hover:text-rose-300 hover:bg-rose-500/10 disabled:opacity-35 transition"
                 title="Clear transcript"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -289,28 +289,28 @@ export default function WebcamView({ webcam }) {
           </div>
 
           {/* Live Token / Word / Sentence Counters */}
-          <div className="grid grid-cols-4 gap-2 py-2.5 border-b border-slate-200 text-center">
+          <div className="grid grid-cols-4 gap-2 py-2.5 border-b border-slate-800/80 text-center">
             <div>
-              <div className="text-[9px] font-mono uppercase text-bone-400">Words</div>
-              <div className="text-xs font-mono font-semibold text-bone-100">{styleStats.wordCount}</div>
+              <div className="text-[9px] font-mono uppercase text-slate-400">Words</div>
+              <div className="text-xs font-mono font-semibold text-slate-100">{styleStats.wordCount}</div>
             </div>
             <div>
-              <div className="text-[9px] font-mono uppercase text-bone-400">Est. Tokens</div>
-              <div className="text-xs font-mono font-semibold text-brass-300">{styleStats.estimatedTokens}</div>
+              <div className="text-[9px] font-mono uppercase text-slate-400">Est. Tokens</div>
+              <div className="text-xs font-mono font-semibold text-cyan-300">{styleStats.estimatedTokens}</div>
             </div>
             <div>
-              <div className="text-[9px] font-mono uppercase text-bone-400">Sentences</div>
-              <div className="text-xs font-mono font-semibold text-bone-100">{styleStats.sentenceCount}</div>
+              <div className="text-[9px] font-mono uppercase text-slate-400">Sentences</div>
+              <div className="text-xs font-mono font-semibold text-slate-100">{styleStats.sentenceCount}</div>
             </div>
             <div>
-              <div className="text-[9px] font-mono uppercase text-bone-400">WPM</div>
-              <div className="text-xs font-mono font-semibold text-bone-100">{styleStats.wpm ?? '—'}</div>
+              <div className="text-[9px] font-mono uppercase text-slate-400">WPM</div>
+              <div className="text-xs font-mono font-semibold text-slate-100">{styleStats.wpm ?? '—'}</div>
             </div>
           </div>
 
           <div className="flex-1 overflow-y-auto mt-3 pr-1 space-y-2.5 text-sm leading-relaxed">
             {transcriptEntries.length === 0 && !interimTranscript ? (
-              <div className="h-full flex flex-col items-center justify-center text-center px-4 py-10 text-bone-400">
+              <div className="h-full flex flex-col items-center justify-center text-center px-4 py-10 text-slate-400">
                 <Mic className="w-6 h-6 mb-2 opacity-60" strokeWidth={1.6} />
                 <p className="text-xs">
                   {isRunning
@@ -322,13 +322,13 @@ export default function WebcamView({ webcam }) {
               <>
                 {transcriptEntries.map((entry) => (
                   <div key={entry.id} className="glass-subtle p-3 space-y-1">
-                    <div className="text-[10px] font-mono text-brass-400">{entry.time}</div>
-                    <p className="text-[13px] text-bone-100">{entry.text}</p>
+                    <div className="text-[10px] font-mono text-cyan-400">{entry.time}</div>
+                    <p className="text-[13px] text-slate-100">{entry.text}</p>
                   </div>
                 ))}
                 {interimTranscript && (
-                  <div className="rounded-lg border border-dashed border-teal-300 bg-teal-50/60 p-3">
-                    <p className="text-[13px] italic text-bone-300">{interimTranscript}</p>
+                  <div className="rounded-lg border border-dashed border-cyan-400/35 bg-cyan-500/10 p-3">
+                    <p className="text-[13px] italic text-slate-400">{interimTranscript}</p>
                   </div>
                 )}
               </>
@@ -343,16 +343,16 @@ export default function WebcamView({ webcam }) {
                     >
                       <span>{tok.text}</span>
                       {tok.estTokens > 1 && (
-                        <span className="text-[9px] text-bone-400">×{tok.estTokens}</span>
+                        <span className="text-[9px] text-slate-400">×{tok.estTokens}</span>
                       )}
                     </span>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-bone-400 pt-1">
-                  <span className="text-sage-300">■ filler/spontaneous</span>
-                  <span className="text-rust-300">■ formal/scripted</span>
-                  <span className="text-brass-300">■ number</span>
-                  <span className="text-bone-300">■ word</span>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-slate-400 pt-1">
+                  <span className="text-emerald-300">■ filler/spontaneous</span>
+                  <span className="text-rose-300">■ formal/scripted</span>
+                  <span className="text-cyan-300">■ number</span>
+                  <span className="text-slate-400">■ word</span>
                 </div>
               </div>
             )}
@@ -360,13 +360,13 @@ export default function WebcamView({ webcam }) {
           </div>
 
           {transcriptError && (
-            <div className="mt-2.5 p-2 rounded-lg border border-red-300 bg-red-50 text-[11px] text-rust-300">
+            <div className="mt-2.5 p-2 rounded-lg border border-rose-400/35 bg-rose-500/10 text-[11px] text-rose-300">
               {transcriptError}
             </div>
           )}
 
-          <div className="mt-2.5 pt-2.5 border-t border-slate-200 flex items-center justify-between text-[10px] font-mono text-bone-400">
-            <span>Status: <strong className="text-bone-200">{transcriptStatus.toUpperCase()}</strong></span>
+          <div className="mt-2.5 pt-2.5 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+            <span>Status: <strong className="text-slate-300">{transcriptStatus.toUpperCase()}</strong></span>
             <span>Web Speech API (en-US)</span>
           </div>
         </div>
@@ -375,113 +375,113 @@ export default function WebcamView({ webcam }) {
       {/* Row 2: Three Forensic Signal Cards (Lip-Sync, Voice FFT, Phrasing Heuristics) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="glass-panel p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-bone-100">
-            <Crosshair className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-100">
+            <Crosshair className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
             Lip-Sync & Face Tracking
           </div>
           <div className="flex items-center justify-between text-xs">
-            <span className="text-bone-300">Face</span>
-            <span className={`font-mono ${faceDetected ? 'text-sage-300' : 'text-bone-400'}`}>
+            <span className="text-slate-400">Face</span>
+            <span className={`font-mono ${faceDetected ? 'text-emerald-300' : 'text-slate-400'}`}>
               {faceDetected ? `DETECTED (${faceCount})` : 'NO FACE'}
             </span>
           </div>
           <div className="space-y-1">
-            <div className="flex justify-between text-[11px] font-mono text-bone-300">
+            <div className="flex justify-between text-[11px] font-mono text-slate-400">
               <span>MAR: {marValue.toFixed(3)}</span>
               <span>{mouthActive ? 'MOUTH ACTIVE' : 'IDLE'}</span>
             </div>
             <div className="h-1.5 rounded-full bg-navy-800 overflow-hidden">
-              <div className="h-full bg-brass-400 transition-all duration-150" style={{ width: `${Math.min(100, marValue * 220)}%` }} />
+              <div className="h-full bg-cyan-400 transition-all duration-150" style={{ width: `${Math.min(100, marValue * 220)}%` }} />
             </div>
           </div>
-          <p className="text-[11px] text-bone-300">
+          <p className="text-[11px] text-slate-400">
             {syncScore !== null ? `Sync ${formatScore(syncScore)} (r=${correlation?.toFixed(2)})` : syncStatus}
           </p>
         </div>
 
         <div className="glass-panel p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-bone-100">
-            <AudioWaveform className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-100">
+            <AudioWaveform className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
             Acoustic Voice Dynamics
           </div>
           <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">CENTROID</span>
-              <span className="text-bone-100">{voiceMetrics.centroidHz} Hz</span>
+              <span className="text-slate-400 block text-[9px]">CENTROID</span>
+              <span className="text-slate-100">{voiceMetrics.centroidHz} Hz</span>
             </div>
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">FLATNESS</span>
-              <span className="text-bone-100">{voiceMetrics.flatness.toFixed(3)}</span>
+              <span className="text-slate-400 block text-[9px]">FLATNESS</span>
+              <span className="text-slate-100">{voiceMetrics.flatness.toFixed(3)}</span>
             </div>
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">PITCH σ</span>
-              <span className="text-bone-100">{voiceStats.centroidStdHz !== null ? `${voiceStats.centroidStdHz} Hz` : '—'}</span>
+              <span className="text-slate-400 block text-[9px]">PITCH σ</span>
+              <span className="text-slate-100">{voiceStats.centroidStdHz !== null ? `${voiceStats.centroidStdHz} Hz` : '—'}</span>
             </div>
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">ENERGY CV</span>
-              <span className="text-bone-100">{voiceStats.rmsCv !== null ? voiceStats.rmsCv : '—'}</span>
+              <span className="text-slate-400 block text-[9px]">ENERGY CV</span>
+              <span className="text-slate-100">{voiceStats.rmsCv !== null ? voiceStats.rmsCv : '—'}</span>
             </div>
           </div>
-          <p className="text-[11px] text-bone-300">
+          <p className="text-[11px] text-slate-400">
             {voiceStats.label} {speechActive ? '· SPEECH' : ''}
           </p>
         </div>
 
         <div className="glass-panel p-4 space-y-2.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-bone-100">
-            <Type className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
+          <div className="flex items-center gap-2 text-xs font-medium text-slate-100">
+            <Type className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
             Linguistic Phrasing Cues
           </div>
           <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">VARIETY (TTR)</span>
-              <span className="text-bone-100">{styleStats.wordCount ? `${Math.round(styleStats.lexicalDiversity * 100)}%` : '—'}</span>
+              <span className="text-slate-400 block text-[9px]">VARIETY (TTR)</span>
+              <span className="text-slate-100">{styleStats.wordCount ? `${Math.round(styleStats.lexicalDiversity * 100)}%` : '—'}</span>
             </div>
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">BURSTINESS σ</span>
-              <span className="text-bone-100">{styleStats.sentenceCount >= 2 ? styleStats.burstiness : '—'}</span>
+              <span className="text-slate-400 block text-[9px]">BURSTINESS σ</span>
+              <span className="text-slate-100">{styleStats.sentenceCount >= 2 ? styleStats.burstiness : '—'}</span>
             </div>
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">FILLERS</span>
-              <span className="text-sage-300">{styleStats.fillerCount}</span>
+              <span className="text-slate-400 block text-[9px]">FILLERS</span>
+              <span className="text-emerald-300">{styleStats.fillerCount}</span>
             </div>
             <div className="glass-subtle px-2.5 py-1.5">
-              <span className="text-bone-400 block text-[9px]">SCRIPTED HITS</span>
-              <span className={styleStats.formalPhraseHits.length ? 'text-rust-300' : 'text-bone-100'}>
+              <span className="text-slate-400 block text-[9px]">SCRIPTED HITS</span>
+              <span className={styleStats.formalPhraseHits.length ? 'text-rose-300' : 'text-slate-100'}>
                 {styleStats.formalPhraseHits.length}
               </span>
             </div>
           </div>
-          <p className="text-[11px] text-bone-300">{styleStats.styleLabel}</p>
+          <p className="text-[11px] text-slate-400">{styleStats.styleLabel}</p>
         </div>
       </div>
 
       {/* Row 3: Live Rolling Graph */}
       <div className="glass-panel p-5">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="font-display font-semibold text-bone-100 text-sm">
+          <h4 className="font-display font-semibold text-slate-100 text-sm">
             Rolling Synchronization Timeline (Mouth Activity vs. Microphone Energy)
           </h4>
-          <span className="text-[11px] font-mono text-bone-300">~12s window</span>
+          <span className="text-[11px] font-mono text-slate-400">~12s window</span>
         </div>
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={timeline}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="t" stroke="#64748b" fontSize={11} hide />
-              <YAxis stroke="#64748b" fontSize={11} domain={[0, 1]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+              <XAxis dataKey="t" stroke="#a78bfa" fontSize={11} hide />
+              <YAxis stroke="#a78bfa" fontSize={11} domain={[0, 1]} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 12 }}
+                contentStyle={{ backgroundColor: '#0b1224', border: '1px solid rgba(34,211,238,0.35)', borderRadius: 10, fontSize: 12 }}
               />
-              <Line type="monotone" dataKey="mouth" stroke="#0f766e" dot={false} isAnimationActive={false} strokeWidth={2.0} name="Mouth Movement" />
-              <Line type="monotone" dataKey="audio" stroke="#64748b" dot={false} isAnimationActive={false} strokeWidth={1.8} name="Audio Activity" />
+              <Line type="monotone" dataKey="mouth" stroke="#22d3ee" dot={false} isAnimationActive={false} strokeWidth={2.0} name="Mouth Movement" />
+              <Line type="monotone" dataKey="audio" stroke="#a78bfa" dot={false} isAnimationActive={false} strokeWidth={1.8} name="Audio Activity" />
             </LineChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <p className="text-[11px] text-bone-400 px-1 leading-relaxed">
-        <strong className="text-bone-200">Note on Accuracy:</strong> Voice dynamics and linguistic/token heuristics are lightweight live screening indicators—not a pretrained neural AI-voice anti-spoofing classifier or LLM-text detector, and cannot definitively prove whether speech or text is fake or real.
+      <p className="text-[11px] text-slate-400 px-1 leading-relaxed">
+        <strong className="text-slate-300">Note on Accuracy:</strong> Voice dynamics and linguistic/token heuristics are lightweight live screening indicators—not a pretrained neural AI-voice anti-spoofing classifier or LLM-text detector, and cannot definitively prove whether speech or text is fake or real.
       </p>
     </div>
   )

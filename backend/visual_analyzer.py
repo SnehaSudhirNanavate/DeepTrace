@@ -202,10 +202,28 @@ def analyze_visuals(
         )
         save_path = os.path.join(screenshots_dir, f"keyframe_{order}.jpg") if screenshots_dir else None
         b64 = encode_frame_b64(annotated, quality=78, save_path=save_path)
+        frame_status = "normal"
+        flagged = False
+        flag_reason = "No major visual or timing flag on this sampled frame."
+        if label == "SYNC CHECK":
+            frame_status = "sync_mismatch"
+            flagged = True
+            flag_reason = "Midpoint of a flagged lip-sync mismatch interval."
+        elif label == "JITTER":
+            frame_status = "jitter"
+            flagged = True
+            flag_reason = f"Elevated facial landmark displacement spike (jitter={cand.get('jitter', 0.0):.3f})."
+        elif not cand.get("face_detected"):
+            frame_status = "no_face"
+            flagged = True
+            flag_reason = "Face landmark tracking failed on this frame."
         keyframes.append({
             "frame_index": int(idx),
             "timestamp": round(float(timestamps[idx]), 2),
             "label": label,
+            "status": frame_status,
+            "flagged": flagged,
+            "flag_reason": flag_reason,
             "face_detected": bool(cand.get("face_detected")),
             "mar": round(float(cand["mar"]), 4) if cand.get("mar") is not None else None,
             "jitter": round(float(cand.get("jitter", 0.0)), 4),

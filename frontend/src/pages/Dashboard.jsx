@@ -61,9 +61,9 @@ export default function Dashboard() {
   const recent = (data?.analyses || []).slice(0, 6)
 
   const distribution = [
-    { name: 'Likely Authentic', value: stats.likely_authentic, color: '#16a34a' },
-    { name: 'Suspicious', value: stats.suspicious, color: '#dc2626' },
-    { name: 'Inconclusive', value: stats.inconclusive, color: '#0f766e' },
+    { name: 'Likely Authentic', value: stats.likely_authentic, color: '#10b981' },
+    { name: 'Suspicious', value: stats.suspicious, color: '#f43f5e' },
+    { name: 'Inconclusive', value: stats.inconclusive, color: '#22d3ee' },
   ].filter((d) => d.value > 0)
 
   const avgBars = [
@@ -78,8 +78,8 @@ export default function Dashboard() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-slate-900">Forensic Dashboard</h1>
-          <p className="text-sm text-bone-300 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-white">Forensic Dashboard</h1>
+          <p className="text-sm text-slate-400 mt-1">
             Live overview aggregated directly from stored SQLite detection records.
           </p>
         </div>
@@ -96,12 +96,12 @@ export default function Dashboard() {
       </div>
 
       {loading ? (
-        <div className="glass-panel p-14 flex items-center justify-center gap-3 text-bone-200">
-          <Loader2 className="w-5 h-5 animate-spin text-brass-400" />
+        <div className="glass-panel p-14 flex items-center justify-center gap-3 text-slate-300">
+          <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
           Loading stored analysis statistics...
         </div>
       ) : error ? (
-        <div className="glass-panel p-6 border-red-300 text-rust-300 text-sm">
+        <div className="glass-panel p-6 border-rose-400/35 text-rose-300 text-sm">
           {error} — Make sure the FastAPI backend is running on port 8000.
         </div>
       ) : (
@@ -141,15 +141,15 @@ export default function Dashboard() {
           {/* Charts */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div className="glass-panel p-5">
-              <h3 className="font-display font-semibold text-slate-900 text-sm mb-1">
+              <h3 className="font-display font-semibold text-white text-sm mb-1">
                 Classification Distribution
               </h3>
-              <p className="text-xs text-bone-300 mb-4">Breakdown of stored analyses</p>
+              <p className="text-xs text-slate-400 mb-4">Breakdown of stored analyses</p>
 
               {distribution.length === 0 ? (
-                <div className="h-56 flex flex-col items-center justify-center text-center text-sm text-bone-300">
+                <div className="h-56 flex flex-col items-center justify-center text-center text-sm text-slate-400">
                   <p>No analyses recorded yet.</p>
-                  <Link to="/analyze" className="text-brass-300 text-xs mt-2 hover:underline">
+                  <Link to="/analyze" className="text-cyan-300 text-xs mt-2 hover:underline">
                     Upload your first video to generate statistics →
                   </Link>
                 </div>
@@ -170,7 +170,7 @@ export default function Dashboard() {
                         ))}
                       </Pie>
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 12 }}
+                        contentStyle={{ backgroundColor: '#0b1224', border: '1px solid rgba(34,211,238,0.35)', borderRadius: 10, fontSize: 12 }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
@@ -178,8 +178,8 @@ export default function Dashboard() {
                     {distribution.map((d) => (
                       <div key={d.name} className="flex items-center gap-2">
                         <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: d.color }} />
-                        <span className="text-bone-200">{d.name}</span>
-                        <span className="font-mono text-slate-900 font-semibold ml-auto">{d.value}</span>
+                        <span className="text-slate-300">{d.name}</span>
+                        <span className="font-mono text-white font-semibold ml-auto">{d.value}</span>
                       </div>
                     ))}
                   </div>
@@ -188,29 +188,29 @@ export default function Dashboard() {
             </div>
 
             <div className="glass-panel p-5">
-              <h3 className="font-display font-semibold text-slate-900 text-sm mb-1">
+              <h3 className="font-display font-semibold text-white text-sm mb-1">
                 Average Module Scores
               </h3>
-              <p className="text-xs text-bone-300 mb-4">Mean calculated scores across available analyses</p>
+              <p className="text-xs text-slate-400 mb-4">Mean calculated scores across available analyses</p>
 
               {stats.total_analyzed === 0 ? (
-                <div className="h-56 flex items-center justify-center text-sm text-bone-300">
+                <div className="h-56 flex items-center justify-center text-sm text-slate-400">
                   No computed module scores yet.
                 </div>
               ) : (
                 <div className="h-56 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={avgBars}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                      <XAxis dataKey="metric" stroke="#64748b" fontSize={12} />
-                      <YAxis stroke="#64748b" fontSize={11} domain={[0, 100]} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                      <XAxis dataKey="metric" stroke="#a78bfa" fontSize={12} />
+                      <YAxis stroke="#a78bfa" fontSize={11} domain={[0, 100]} />
                       <Tooltip
-                        contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 12 }}
+                        contentStyle={{ backgroundColor: '#0b1224', border: '1px solid rgba(34,211,238,0.35)', borderRadius: 10, fontSize: 12 }}
                         formatter={(v, _n, p) => (p.payload.has ? `${Number(v).toFixed(1)}%` : 'NOT AVAILABLE')}
                       />
-                      <Bar dataKey="score" radius={[6, 6, 0, 0]} fill="#0f766e">
+                      <Bar dataKey="score" radius={[6, 6, 0, 0]} fill="#22d3ee">
                         {avgBars.map((b, i) => (
-                          <Cell key={i} fill={b.has ? ['#0f766e', '#64748b', '#64748b', '#16a34a'][i] : '#cbd5e1'} />
+                          <Cell key={i} fill={b.has ? ['#22d3ee', '#a78bfa', '#a78bfa', '#10b981'][i] : '#334155'} />
                         ))}
                       </Bar>
                     </BarChart>
@@ -223,21 +223,21 @@ export default function Dashboard() {
           {/* Recent Analysis History */}
           <div className="glass-panel p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-display font-semibold text-slate-900">Recent Analysis History</h3>
-              <Link to="/history" className="text-xs text-brass-300 hover:underline">
+              <h3 className="font-display font-semibold text-white">Recent Analysis History</h3>
+              <Link to="/history" className="text-xs text-cyan-300 hover:underline">
                 View All History →
               </Link>
             </div>
 
             {recent.length === 0 ? (
-              <div className="text-center py-10 text-sm text-bone-300">
+              <div className="text-center py-10 text-sm text-slate-400">
                 No previous analyses found in SQLite database. Start by uploading a video.
               </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-[11px] font-mono uppercase text-bone-300">
+                    <tr className="border-b border-slate-800/80 text-[11px] font-mono uppercase text-slate-400">
                       <th className="py-2.5 pr-4">File</th>
                       <th className="py-2.5 pr-4">Date</th>
                       <th className="py-2.5 pr-4">Assessment</th>
@@ -245,23 +245,23 @@ export default function Dashboard() {
                       <th className="py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-200">
+                  <tbody className="divide-y divide-slate-800/70">
                     {recent.map((row) => {
                       const cls = getClassificationMeta(row.overall_classification)
                       return (
                         <tr
                           key={row.id}
                           onClick={() => setPreviewId(row.id)}
-                          className="cursor-pointer hover:bg-slate-50 transition"
+                          className="cursor-pointer hover:bg-navy-950/75 transition"
                         >
-                          <td className="py-3 pr-4 font-medium text-slate-900 max-w-[220px] truncate">{row.filename}</td>
-                          <td className="py-3 pr-4 text-xs text-bone-300 whitespace-nowrap">{formatDateTime(row.created_at)}</td>
+                          <td className="py-3 pr-4 font-medium text-white max-w-[220px] truncate">{row.filename}</td>
+                          <td className="py-3 pr-4 text-xs text-slate-400 whitespace-nowrap">{formatDateTime(row.created_at)}</td>
                           <td className="py-3 pr-4">
                             <span className={`cyber-badge text-[10px] ${cls.border} ${cls.bg} ${cls.color}`}>
                               {cls.shortLabel}
                             </span>
                           </td>
-                          <td className="py-3 pr-4 font-mono text-xs text-brass-300">
+                          <td className="py-3 pr-4 font-mono text-xs text-cyan-300">
                             {formatScore(row.lip_sync_score)}
                           </td>
                           <td className="py-3 text-right">

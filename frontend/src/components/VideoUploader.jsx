@@ -77,8 +77,8 @@ export default function VideoUploader({
           onClick={() => inputRef.current?.click()}
           className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-10 sm:p-14 text-center transition-all duration-300 ${
             dragging
-              ? 'border-brass-400 bg-teal-50 shadow-glow-cyan'
-              : 'border-teal-200 bg-white hover:border-brass-400/60 hover:bg-navy-900/80'
+              ? 'border-cyan-400 bg-cyan-500/15 shadow-glow-cyan'
+              : 'border-cyan-400/25 bg-white hover:border-cyan-400/60 hover:bg-navy-900/80'
           }`}
         >
           <input
@@ -88,18 +88,18 @@ export default function VideoUploader({
             className="hidden"
             onChange={(e) => validateAndPick(e.target.files?.[0])}
           />
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-brass-500/20 to-bone-400/20 border border-teal-300 flex items-center justify-center mb-5 shadow-glow-cyan">
-            <UploadCloud className="w-8 h-8 text-brass-300" />
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-slate-400/20 border border-cyan-400/35 flex items-center justify-center mb-5 shadow-glow-cyan">
+            <UploadCloud className="w-8 h-8 text-cyan-300" />
           </div>
-          <h3 className="text-lg sm:text-xl font-display font-semibold text-slate-900">
+          <h3 className="text-lg sm:text-xl font-display font-semibold text-white">
             Drop Video Evidence Here
           </h3>
-          <p className="mt-2 text-sm text-bone-300 max-w-md mx-auto">
+          <p className="mt-2 text-sm text-slate-400 max-w-md mx-auto">
             Drag and drop a file or click to browse. Supports MP4, MOV, AVI, and WebM formats (up to 200 MB).
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {['MP4', 'MOV', 'AVI', 'WebM'].map((fmt) => (
-              <span key={fmt} className="cyber-badge border-teal-200 bg-navy-950/70 text-brass-300">
+              <span key={fmt} className="cyber-badge border-cyan-400/25 bg-navy-950/70 text-cyan-300">
                 {fmt}
               </span>
             ))}
@@ -107,7 +107,7 @@ export default function VideoUploader({
         </div>
       ) : (
         <div className="glass-panel p-5 space-y-4">
-          <div className="relative rounded-xl overflow-hidden bg-black border border-slate-200 aspect-video max-h-[420px] flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden bg-black border border-slate-800/80 aspect-video max-h-[420px] flex items-center justify-center">
             <video
               ref={videoRef}
               src={videoUrl}
@@ -126,12 +126,12 @@ export default function VideoUploader({
               }}
             />
             {analyzing && (
-              <div className="absolute inset-0 bg-white/90 backdrop-blur-sm scan-overlay flex flex-col items-center justify-center text-center p-6">
-                <div className="w-16 h-16 rounded-full border-2 border-brass-400/30 border-t-brass-300 animate-spin mb-4" />
-                <p className="font-display font-semibold text-brass-300 text-lg">
+              <div className="absolute inset-0 bg-navy-950/85 backdrop-blur-sm scan-overlay flex flex-col items-center justify-center text-center p-6">
+                <div className="w-16 h-16 rounded-full border-2 border-cyan-400/30 border-t-cyan-300 animate-spin mb-4" />
+                <p className="font-display font-semibold text-cyan-300 text-lg">
                   Running Multimodal Forensic Scan
                 </p>
-                <p className="text-xs font-mono text-bone-200 mt-2 max-w-sm">
+                <p className="text-xs font-mono text-slate-300 mt-2 max-w-sm">
                   Extracting frames • Running MediaPipe Face Mesh • Analyzing Librosa audio • Computing lip-sync correlation...
                 </p>
               </div>
@@ -140,24 +140,24 @@ export default function VideoUploader({
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="glass-subtle p-3">
-              <div className="text-[10px] font-mono uppercase text-bone-300">Filename</div>
-              <div className="text-xs font-medium text-slate-900 truncate mt-1" title={file.name}>
+              <div className="text-[10px] font-mono uppercase text-slate-400">Filename</div>
+              <div className="text-xs font-medium text-white truncate mt-1" title={file.name}>
                 {file.name}
               </div>
             </div>
             <div className="glass-subtle p-3">
-              <div className="text-[10px] font-mono uppercase text-bone-300">File Size</div>
-              <div className="text-xs font-mono text-brass-300 mt-1">{formatBytes(file.size)}</div>
+              <div className="text-[10px] font-mono uppercase text-slate-400">File Size</div>
+              <div className="text-xs font-mono text-cyan-300 mt-1">{formatBytes(file.size)}</div>
             </div>
             <div className="glass-subtle p-3">
-              <div className="text-[10px] font-mono uppercase text-bone-300">Duration</div>
-              <div className="text-xs font-mono text-brass-300 mt-1">
+              <div className="text-[10px] font-mono uppercase text-slate-400">Duration</div>
+              <div className="text-xs font-mono text-cyan-300 mt-1">
                 {metadata?.duration ? `${formatDuration(metadata.duration)} (${metadata.duration.toFixed(1)}s)` : 'Loading...'}
               </div>
             </div>
             <div className="glass-subtle p-3">
-              <div className="text-[10px] font-mono uppercase text-bone-300">Resolution</div>
-              <div className="text-xs font-mono text-bone-200 mt-1">
+              <div className="text-[10px] font-mono uppercase text-slate-400">Resolution</div>
+              <div className="text-xs font-mono text-slate-300 mt-1">
                 {metadata?.width && metadata?.height ? `${metadata.width}×${metadata.height}` : 'Detecting...'}
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function VideoUploader({
                 {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {playing ? 'Pause' : 'Play'}
               </button>
-              <button onClick={onRemove} disabled={analyzing} className="btn-ghost text-rust-300 hover:text-rust-300 hover:bg-red-50 text-xs">
+              <button onClick={onRemove} disabled={analyzing} className="btn-ghost text-rose-300 hover:text-rose-300 hover:bg-rose-500/10 text-xs">
                 <Trash2 className="w-4 h-4" />
                 Remove Video
               </button>
@@ -184,14 +184,14 @@ export default function VideoUploader({
       )}
 
       {displayError && (
-        <div className="flex items-start gap-3 p-4 rounded-xl border border-red-300 bg-red-50 text-rust-300 text-sm">
-          <AlertCircle className="w-5 h-5 shrink-0 text-rust-400 mt-0.5" />
+        <div className="flex items-start gap-3 p-4 rounded-xl border border-rose-400/35 bg-rose-500/10 text-rose-300 text-sm">
+          <AlertCircle className="w-5 h-5 shrink-0 text-rose-400 mt-0.5" />
           <span>{displayError}</span>
         </div>
       )}
 
-      <div className="flex items-center gap-2 text-xs text-bone-300 px-1">
-        <Film className="w-3.5 h-3.5 text-brass-400" />
+      <div className="flex items-center gap-2 text-xs text-slate-400 px-1">
+        <Film className="w-3.5 h-3.5 text-cyan-400" />
         <span>Files are processed locally on your FastAPI server. Temporary uploads are deleted automatically after analysis.</span>
       </div>
     </div>

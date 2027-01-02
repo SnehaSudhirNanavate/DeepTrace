@@ -59,10 +59,10 @@ export default function LiveDetection() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-bone-100">
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-slate-100">
             Live Webcam & Microphone Detection
           </h1>
-          <p className="text-sm text-bone-300 mt-1">
+          <p className="text-sm text-slate-400 mt-1">
             Real-time lip-sync, FFT voice dynamics, live speech-to-text, and token/phrasing indicators.
           </p>
         </div>
@@ -74,18 +74,18 @@ export default function LiveDetection() {
           className="btn-secondary shrink-0"
           title={canSave ? 'Save session to History & export PDF' : 'Start live monitoring first to collect data'}
         >
-          <Save className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
+          <Save className="w-4 h-4 text-cyan-400" strokeWidth={1.75} />
           Save & Export Report
         </button>
       </div>
 
       <WebcamView webcam={webcam} />
 
-      <div className="glass-subtle p-4 border-teal-200 flex items-start gap-3 text-xs text-bone-200">
-        <ShieldAlert className="w-4 h-4 text-brass-300 shrink-0 mt-0.5" />
+      <div className="glass-subtle p-4 border-cyan-400/25 flex items-start gap-3 text-xs text-slate-300">
+        <ShieldAlert className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
         <p className="leading-relaxed">
-          <strong className="text-brass-300">Important Limitation:</strong> Live synchronization, voice FFT, and phrasing checks are screening indicators only—
-          <strong className="text-slate-900">not definitive proof of authenticity or manipulation</strong>.
+          <strong className="text-cyan-300">Important Limitation:</strong> Live synchronization, voice FFT, and phrasing checks are screening indicators only—
+          <strong className="text-white">not definitive proof of authenticity or manipulation</strong>.
         </p>
       </div>
 
@@ -127,19 +127,19 @@ export default function LiveDetection() {
         }
       >
         {savedRecord ? (
-          <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 space-y-2">
-            <div className="flex items-center gap-2 text-sage-300 font-medium text-sm">
+          <div className="rounded-lg border border-emerald-400/35 bg-emerald-500/10 p-4 space-y-2">
+            <div className="flex items-center gap-2 text-emerald-300 font-medium text-sm">
               <CheckCircle2 className="w-4 h-4" />
               Session saved to SQLite Case History
             </div>
-            <p className="text-xs text-bone-200">
+            <p className="text-xs text-slate-300">
               <strong>{savedRecord.filename}</strong> is now visible in Overview & Case History. Click <strong>Download PDF Report</strong> below to export the transcript and screening indicators.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="live-session-name" className="text-xs font-mono uppercase text-bone-300">
+              <label htmlFor="live-session-name" className="text-xs font-mono uppercase text-slate-400">
                 Session Name
               </label>
               <input
@@ -148,48 +148,48 @@ export default function LiveDetection() {
                 value={sessionName}
                 onChange={(e) => setSessionName(e.target.value)}
                 placeholder="e.g. Demo Check — Speaker A"
-                className="w-full px-3 py-2 rounded-lg bg-navy-950 border border-slate-200 text-sm text-bone-100 focus:outline-none focus:border-brass-400/60"
+                className="w-full px-3 py-2 rounded-lg bg-navy-950 border border-slate-800/80 text-sm text-slate-100 focus:outline-none focus:border-cyan-400/60"
               />
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 text-center">
               <div className="glass-subtle p-2.5">
-                <div className="text-[10px] font-mono uppercase text-bone-400">Lip-Sync</div>
-                <div className="text-sm font-mono font-semibold text-brass-300 mt-0.5">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Lip-Sync</div>
+                <div className="text-sm font-mono font-semibold text-cyan-300 mt-0.5">
                   {formatScore(webcam.syncScore)}
                 </div>
               </div>
               <div className="glass-subtle p-2.5">
-                <div className="text-[10px] font-mono uppercase text-bone-400">Voice Signal</div>
-                <div className="text-sm font-mono font-semibold text-bone-100 mt-0.5">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Voice Signal</div>
+                <div className="text-sm font-mono font-semibold text-slate-100 mt-0.5">
                   {formatScore(webcam.voiceStats?.score)}
                 </div>
               </div>
               <div className="glass-subtle p-2.5">
-                <div className="text-[10px] font-mono uppercase text-bone-400">Words / Tokens</div>
-                <div className="text-sm font-mono font-semibold text-bone-100 mt-0.5">
+                <div className="text-[10px] font-mono uppercase text-slate-400">Words / Tokens</div>
+                <div className="text-sm font-mono font-semibold text-slate-100 mt-0.5">
                   {webcam.styleStats?.wordCount || 0} / ~{webcam.styleStats?.estimatedTokens || 0}
                 </div>
               </div>
             </div>
 
             <div className="glass-subtle p-3 space-y-1 text-xs">
-              <div className="text-[10px] font-mono uppercase text-bone-400">Current Screening Verdict</div>
-              <div className="font-medium text-bone-100">{webcam.liveScreening?.verdict || 'INCONCLUSIVE'}</div>
-              <div className="text-bone-300 leading-relaxed">
+              <div className="text-[10px] font-mono uppercase text-slate-400">Current Screening Verdict</div>
+              <div className="font-medium text-slate-100">{webcam.liveScreening?.verdict || 'INCONCLUSIVE'}</div>
+              <div className="text-slate-400 leading-relaxed">
                 {(webcam.liveScreening?.reasons || []).join(' ')}
               </div>
             </div>
 
             {webcam.transcriptEntries.length > 0 && (
               <div className="space-y-1.5">
-                <div className="text-[10px] font-mono uppercase text-bone-400">
+                <div className="text-[10px] font-mono uppercase text-slate-400">
                   Transcript Lines Captured ({webcam.transcriptEntries.length})
                 </div>
-                <div className="glass-subtle p-3 max-h-36 overflow-y-auto space-y-1 text-xs text-bone-200">
+                <div className="glass-subtle p-3 max-h-36 overflow-y-auto space-y-1 text-xs text-slate-300">
                   {webcam.transcriptEntries.map((e) => (
                     <p key={e.id}>
-                      <span className="font-mono text-bone-400 mr-2">[{e.time}]</span>
+                      <span className="font-mono text-slate-400 mr-2">[{e.time}]</span>
                       {e.text}
                     </p>
                   ))}
@@ -198,7 +198,7 @@ export default function LiveDetection() {
             )}
 
             {saveError && (
-              <div className="p-3 rounded-lg border border-red-300 bg-red-50 text-xs text-rust-300">
+              <div className="p-3 rounded-lg border border-rose-400/35 bg-rose-500/10 text-xs text-rose-300">
                 {saveError}
               </div>
             )}

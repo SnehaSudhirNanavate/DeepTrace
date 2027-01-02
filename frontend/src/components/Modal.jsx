@@ -28,7 +28,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
@@ -37,21 +37,21 @@ export default function Modal({
       }}
     >
       <div
-        className={`w-full ${maxWidth} max-h-[88vh] flex flex-col bg-navy-900 border border-slate-200 rounded-xl shadow-2xl overflow-hidden`}
+        className={`w-full ${maxWidth} max-h-[88vh] flex flex-col bg-navy-900 border border-slate-800/80 rounded-xl shadow-2xl overflow-hidden`}
       >
-        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-200 bg-slate-50 shrink-0">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-slate-800/80 bg-navy-950/75 shrink-0">
           <div className="min-w-0">
-            <h3 id="modal-title" className="font-display font-semibold text-bone-100 text-base truncate">
+            <h3 id="modal-title" className="font-display font-semibold text-slate-100 text-base truncate">
               {title}
             </h3>
             {subtitle && (
-              <p className="text-xs text-bone-300 mt-0.5 truncate">{subtitle}</p>
+              <p className="text-xs text-slate-400 mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-bone-300 hover:text-bone-100 hover:bg-slate-100 transition shrink-0"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-navy-850/80 transition shrink-0"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" strokeWidth={1.75} />
@@ -63,7 +63,7 @@ export default function Modal({
         </div>
 
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2.5 px-5 py-3.5 border-t border-slate-200 bg-slate-50 shrink-0">
+          <div className="flex flex-wrap items-center justify-end gap-2.5 px-5 py-3.5 border-t border-slate-800/80 bg-navy-950/75 shrink-0">
             {footer}
           </div>
         )}

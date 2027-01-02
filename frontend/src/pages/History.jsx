@@ -55,36 +55,36 @@ export default function History() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-slate-900">Detection History</h1>
-          <p className="text-sm text-bone-300 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-white">Detection History</h1>
+          <p className="text-sm text-slate-400 mt-1">
             Browse, inspect, export PDF reports, or remove previous SQLite analysis records.
           </p>
         </div>
 
         <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-bone-300 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search filename or result..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-navy-900 border border-slate-200 text-sm text-slate-900 placeholder-bone-400 focus:outline-none focus:border-brass-400/60"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-navy-900 border border-slate-800/80 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-cyan-400/60"
           />
         </div>
       </div>
 
       {error && (
-        <div className="glass-subtle p-4 border-red-300 text-rust-300 text-xs">{error}</div>
+        <div className="glass-subtle p-4 border-rose-400/35 text-rose-300 text-xs">{error}</div>
       )}
 
       <div className="glass-panel p-5">
         {loading ? (
-          <div className="py-12 flex items-center justify-center gap-3 text-bone-200">
-            <Loader2 className="w-5 h-5 animate-spin text-brass-400" />
+          <div className="py-12 flex items-center justify-center gap-3 text-slate-300">
+            <Loader2 className="w-5 h-5 animate-spin text-cyan-400" />
             Loading history...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="py-12 text-center text-sm text-bone-300">
+          <div className="py-12 text-center text-sm text-slate-400">
             {analyses.length === 0
               ? 'No detection records stored yet. Run a video or audio analysis first.'
               : 'No records match your search query.'}
@@ -93,7 +93,7 @@ export default function History() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-mono uppercase text-bone-300">
+                <tr className="border-b border-slate-800/80 text-[11px] font-mono uppercase text-slate-400">
                   <th className="py-3 pr-4">Video / Audio Filename</th>
                   <th className="py-3 pr-4">Analysis Date</th>
                   <th className="py-3 pr-4">Overall Result</th>
@@ -102,19 +102,19 @@ export default function History() {
                   <th className="py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-800/70">
                 {filtered.map((row) => {
                   const cls = getClassificationMeta(row.overall_classification)
                   return (
                     <tr
                       key={row.id}
                       onClick={() => setPreviewId(row.id)}
-                      className="cursor-pointer hover:bg-slate-50 transition"
+                      className="cursor-pointer hover:bg-navy-950/75 transition"
                     >
-                      <td className="py-3.5 pr-4 font-medium text-slate-900 max-w-[230px] truncate" title={row.filename}>
+                      <td className="py-3.5 pr-4 font-medium text-white max-w-[230px] truncate" title={row.filename}>
                         {row.filename}
                       </td>
-                      <td className="py-3.5 pr-4 text-xs text-bone-300 whitespace-nowrap">
+                      <td className="py-3.5 pr-4 text-xs text-slate-400 whitespace-nowrap">
                         {formatDateTime(row.created_at)}
                       </td>
                       <td className="py-3.5 pr-4">
@@ -122,10 +122,10 @@ export default function History() {
                           {cls.shortLabel}
                         </span>
                       </td>
-                      <td className="py-3.5 pr-4 font-mono text-xs text-brass-300">
+                      <td className="py-3.5 pr-4 font-mono text-xs text-cyan-300">
                         {formatScore(row.lip_sync_score)}
                       </td>
-                      <td className="py-3.5 pr-4 font-mono text-xs text-bone-200">
+                      <td className="py-3.5 pr-4 font-mono text-xs text-slate-300">
                         {formatScore(row.av_sync_score)}
                       </td>
                       <td className="py-3.5 text-right">
@@ -158,7 +158,7 @@ export default function History() {
                           <button
                             onClick={(e) => handleDelete(e, row.id)}
                             disabled={deletingId === row.id}
-                            className="p-2 rounded-lg text-rust-400 hover:bg-red-50 transition"
+                            className="p-2 rounded-lg text-rose-400 hover:bg-rose-500/10 transition"
                             title="Delete record"
                           >
                             {deletingId === row.id ? (

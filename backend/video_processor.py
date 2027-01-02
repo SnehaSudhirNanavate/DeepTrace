@@ -1,3 +1,4 @@
+import hashlib
 import os
 import re
 import shutil
@@ -93,6 +94,18 @@ def probe_media_with_ffmpeg(media_path: str) -> Dict[str, Any]:
     return info
 
 
+def compute_file_sha256(file_path: str) -> Optional[str]:
+    """Computes SHA-256 digest for forensic chain-of-custody tracking."""
+    try:
+        h = hashlib.sha256()
+        with open(file_path, "rb") as f:
+            for chunk in iter(lambda: f.read(1024 * 1024), b""):
+                h.update(chunk)
+        return h.hexdigest()
+    except Exception:
+        return None
+
+
 def extract_video_metadata(video_path: str) -> Dict[str, Any]:
     if not os.path.isfile(video_path):
         raise FileNotFoundError(f"Video file not found: {video_path}")
@@ -123,6 +136,7 @@ def extract_video_metadata(video_path: str) -> Dict[str, Any]:
         "frame_count": frame_count,
         "duration": round(float(duration), 3),
         "file_size": os.path.getsize(video_path),
+        "file_sha256": compute_file_sha256(video_path),
         "has_audio": bool(probe["has_audio_stream"]),
         "audio_codec": probe["audio_codec"],
         "video_codec": probe["video_codec"],

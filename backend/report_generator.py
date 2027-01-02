@@ -23,17 +23,17 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-NAVY_DARK = colors.HexColor("#0f172a")
-NAVY_CARD = colors.HexColor("#1e293b")
-CYAN = colors.HexColor("#0f766e")
-ELECTRIC = colors.HexColor("#2dd4bf")
-PURPLE = colors.HexColor("#64748b")
-SLATE_LIGHT = colors.HexColor("#f1f5f9")
+NAVY_DARK = colors.HexColor("#060b19")
+NAVY_CARD = colors.HexColor("#0d162d")
+CYAN = colors.HexColor("#06b6d4")
+ELECTRIC = colors.HexColor("#22d3ee")
+PURPLE = colors.HexColor("#8b5cf6")
+SLATE_LIGHT = colors.HexColor("#e2e8f0")
 SLATE_MUTED = colors.HexColor("#64748b")
 SLATE_BORDER = colors.HexColor("#cbd5e1")
-EMERALD = colors.HexColor("#15803d")
-ROSE = colors.HexColor("#b91c1c")
-AMBER = colors.HexColor("#b45309")
+EMERALD = colors.HexColor("#059669")
+ROSE = colors.HexColor("#e11d48")
+AMBER = colors.HexColor("#d97706")
 
 
 def _build_logo_drawing(width: float = 42, height: float = 34) -> Drawing:
@@ -62,24 +62,24 @@ def _render_lipsync_chart_png(lipsync: Dict[str, Any]) -> Optional[io.BytesIO]:
         audio = [p["audio"] for p in timeline]
 
         fig, ax = plt.subplots(figsize=(7.2, 2.3), dpi=140)
-        fig.patch.set_facecolor("#ffffff")
-        ax.set_facecolor("#f8fafc")
+        fig.patch.set_facecolor("#060b19")
+        ax.set_facecolor("#0b1224")
 
         # Shade suspicious segments
         for seg in lipsync.get("suspicious_segments", []):
-            ax.axvspan(seg["start"], seg["end"], color="#dc2626", alpha=0.14, label="_nolegend_")
+            ax.axvspan(seg["start"], seg["end"], color="#f43f5e", alpha=0.22, label="_nolegend_")
 
-        ax.plot(ts, mouth, color="#0f766e", linewidth=1.7, label="Mouth Activity (MAR)")
-        ax.plot(ts, audio, color="#64748b", linewidth=1.5, linestyle="-", alpha=0.9, label="Audio Energy (RMS)")
+        ax.plot(ts, mouth, color="#22d3ee", linewidth=1.7, label="Mouth Activity (MAR)")
+        ax.plot(ts, audio, color="#a78bfa", linewidth=1.5, linestyle="-", alpha=0.92, label="Audio Energy (RMS)")
         ax.set_ylim(-0.05, 1.08)
-        ax.set_xlabel("Time (seconds)", color="#475569", fontsize=8)
-        ax.set_ylabel("Normalized Activity", color="#475569", fontsize=8)
-        ax.set_title("Lip-Sync Timeline — Mouth Movement vs. Audio Energy", color="#0f172a", fontsize=9.5, fontweight="bold", pad=8)
+        ax.set_xlabel("Time (seconds)", color="#94a3b8", fontsize=8)
+        ax.set_ylabel("Normalized Activity", color="#94a3b8", fontsize=8)
+        ax.set_title("Lip-Sync Timeline — Mouth Movement vs. Audio Energy", color="#22d3ee", fontsize=9.5, fontweight="bold", pad=8)
         ax.tick_params(colors="#64748b", labelsize=7.5)
-        ax.grid(color="#e2e8f0", linestyle="--", linewidth=0.5, alpha=0.9)
+        ax.grid(color="#1e293b", linestyle="--", linewidth=0.5, alpha=0.8)
         for spine in ax.spines.values():
-            spine.set_color("#cbd5e1")
-        ax.legend(loc="upper right", frameon=True, facecolor="#ffffff", edgecolor="#cbd5e1", labelcolor="#0f172a", fontsize=7.5)
+            spine.set_color("#1e293b")
+        ax.legend(loc="upper right", frameon=True, facecolor="#0d162d", edgecolor="#1e293b", labelcolor="#e2e8f0", fontsize=7.5)
 
         plt.tight_layout()
         buf = io.BytesIO()
@@ -219,6 +219,38 @@ def generate_pdf_report(analysis_record: Dict[str, Any]) -> bytes:
         ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
     ]))
     story.append(assess_tbl)
+    story.append(Spacer(1, 6))
+
+    # 2b. Separate Video, Audio, and Lip-Sync Screening Verdicts
+    mv = result.get("media_verdicts") or {}
+    if mv:
+        v_d = mv.get("video") or {}
+        a_d = mv.get("audio") or {}
+        s_d = mv.get("lipsync") or {}
+        mv_rows = [
+            ["Video Verdict", "Audio Verdict", "Lip-Sync Check"],
+            [
+                f"{v_d.get('label', 'N/A')}" + (f" ({v_d['score']:.1f}%)" if v_d.get("score") is not None else ""),
+                f"{a_d.get('label', 'N/A')}" + (f" ({a_d['score']:.1f}%)" if a_d.get("score") is not None else ""),
+                f"{s_d.get('label', 'N/A')}" + (f" ({s_d['score']:.1f}%)" if s_d.get("score") is not None else ""),
+            ],
+            [
+                Paragraph(str(v_d.get("reason", "")), small_style),
+                Paragraph(str(a_d.get("reason", "")), small_style),
+                Paragraph(str(s_d.get("reason", "")), small_style),
+            ],
+        ]
+        mv_tbl = Table(mv_rows, colWidths=[2.43 * inch, 2.43 * inch, 2.44 * inch])
+        mv_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f1f5f9")),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTNAME", (0, 1), (-1, 1), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 1), 8.2),
+            ("GRID", (0, 0), (-1, -1), 0.5, SLATE_BORDER),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 5),
+        ]))
+        story.append(mv_tbl)
     story.append(Spacer(1, 8))
 
     # 3. File Metadata
@@ -230,6 +262,7 @@ def generate_pdf_report(analysis_record: Dict[str, Any]) -> bytes:
         ["Analysis Date", str(analysis_record.get("created_at", ""))[:19].replace("T", " ") + " UTC", "File Size", f"{file_size_mb:.2f} MB"],
         ["Duration", f"{float(duration_val):.2f} s", "Resolution", str(meta.get("resolution", "N/A"))],
         ["Frame Rate", f"{meta.get('fps', 'N/A')} fps" if meta.get("fps") else "N/A", "Audio Codec", str(meta.get("audio_codec") or "None / N/A")],
+        ["SHA-256 Digest", str((meta.get("file_sha256") or "N/A")[:32]) + ("…" if meta.get("file_sha256") else ""), "Engine Mode", "Signal Correlation v1"],
     ]
     meta_tbl = Table(meta_rows, colWidths=[1.35 * inch, 2.3 * inch, 1.35 * inch, 2.3 * inch])
     meta_tbl.setStyle(TableStyle([
@@ -292,6 +325,33 @@ def generate_pdf_report(analysis_record: Dict[str, Any]) -> bytes:
     ]))
     story.append(score_tbl)
 
+    # 2c. Multi-Detector Consensus Matrix (if available)
+    detectors = result.get("detectors") or []
+    if detectors:
+        story.append(Spacer(1, 8))
+        story.append(Paragraph("Multi-Detector Consensus Matrix", ParagraphStyle("DTSub", parent=styles["Heading3"], fontSize=9.5, textColor=NAVY_DARK, spaceAfter=4)))
+        det_rows = [["Detector", "Modality", "Weight", "Status", "Finding"]]
+        for d in detectors:
+            det_rows.append([
+                str(d.get("name", "")),
+                str(d.get("modality", "")),
+                str(d.get("weight", "")),
+                str(d.get("status", "")).replace("_", " ").upper(),
+                Paragraph(str(d.get("finding", "")), small_style),
+            ])
+        det_tbl = Table(det_rows, colWidths=[1.65 * inch, 0.85 * inch, 0.9 * inch, 1.0 * inch, 2.9 * inch])
+        det_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, 0), NAVY_CARD),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, -1), 7.5),
+            ("GRID", (0, 0), (-1, -1), 0.4, SLATE_BORDER),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("PADDING", (0, 0), (-1, -1), 4),
+        ]))
+        story.append(det_tbl)
+
     # 5. Executive Summary & Lip-Sync Chart
     story.append(Paragraph("3. Executive Summary & Lip-Sync Visualization", h2_style))
     story.append(Paragraph(str(analysis_record.get("summary") or result.get("overall_summary") or "No summary available."), body_style))
@@ -300,7 +360,7 @@ def generate_pdf_report(analysis_record: Dict[str, Any]) -> bytes:
     if chart_buf:
         story.append(Spacer(1, 4))
         story.append(Image(chart_buf, width=7.1 * inch, height=2.25 * inch))
-        story.append(Paragraph("Figure 1: Normalized mouth movement activity (teal) compared with audio RMS energy (slate). Shaded red bands indicate potentially mismatched intervals.", small_style))
+        story.append(Paragraph("Figure 1: Normalized mouth movement activity (cyan) compared with audio RMS energy (purple). Shaded rose bands indicate potentially mismatched intervals.", small_style))
 
     # 6. Spectrogram if available
     spec_path = audio.get("spectrogram_path")

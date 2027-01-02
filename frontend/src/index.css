@@ -4,8 +4,8 @@
 
 @layer base {
   html, body {
-    background-color: #f4f6f8;
-    color: #0f172a;
+    background-color: #030712;
+    color: #e2e8f0;
     scroll-behavior: smooth;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
@@ -15,52 +15,60 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #f4f6f8;
+    background: #060b19;
   }
   ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #1e3058;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #22d3ee80;
   }
 }
 
 @layer components {
   .glass-panel {
-    @apply bg-white border border-slate-200 shadow-glass rounded-xl;
+    @apply bg-navy-900/75 backdrop-blur-xl border border-cyan-400/15 shadow-glass rounded-2xl;
   }
   .glass-panel-hover {
-    @apply glass-panel transition-all duration-150 hover:border-slate-300 hover:shadow-md;
+    @apply glass-panel transition-all duration-200 hover:border-cyan-400/40 hover:shadow-glow-cyan;
   }
   .glass-subtle {
-    @apply bg-slate-50 border border-slate-200 rounded-lg;
+    @apply bg-navy-950/75 backdrop-blur-md border border-slate-700/50 rounded-xl;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm text-white
-      bg-slate-900 hover:bg-slate-800 active:bg-slate-950 border border-slate-900 shadow-sm
-      transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm text-white
+      bg-gradient-to-r from-blue-600 via-cyan-500 to-blue-600 bg-[length:200%_auto]
+      hover:bg-right border border-cyan-400/30 shadow-glow-cyan
+      transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm text-slate-800
-      bg-white border border-slate-300 hover:bg-slate-50 hover:border-slate-400 shadow-sm
-      transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-medium text-sm text-cyan-100
+      bg-navy-850/90 border border-cyan-400/25 hover:border-cyan-400/60 hover:bg-navy-800
+      transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-600
-      hover:text-slate-900 hover:bg-slate-100 transition-colors duration-150;
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-sm text-slate-300
+      hover:text-cyan-200 hover:bg-cyan-500/10 transition-colors duration-150;
   }
   .cyber-badge {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium
-      border tracking-tight;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium
+      border tracking-wide;
   }
   .text-gradient {
-    @apply text-teal-700;
+    @apply bg-gradient-to-r from-cyan-300 via-blue-400 to-purple-400 bg-clip-text text-transparent;
   }
 }
 
 .cyber-bg {
-  background-color: #f4f6f8;
+  background-color: #030712;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -15%, rgba(37, 99, 235, 0.22), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 92% 8%, rgba(139, 92, 246, 0.16), transparent 65%),
+    radial-gradient(ellipse 45% 35% at 8% 85%, rgba(6, 182, 212, 0.11), transparent 65%),
+    linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 48px 48px, 48px 48px;
 }
 
 .scan-overlay {
@@ -74,8 +82,8 @@
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(15, 118, 110, 0.08) 49%,
-    rgba(15, 118, 110, 0.35) 50%,
+    rgba(34, 211, 238, 0.08) 49%,
+    rgba(34, 211, 238, 0.42) 50%,
     transparent 51%
   );
   background-size: 100% 200%;

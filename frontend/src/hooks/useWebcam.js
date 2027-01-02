@@ -75,7 +75,7 @@ export function useWebcam() {
       const bw = result.bbox.w * w
       const bh = result.bbox.h * h
       const len = Math.max(12, Math.min(bw, bh) * 0.18)
-      ctx.strokeStyle = '#0f766e'
+      ctx.strokeStyle = '#22d3ee'
       ctx.lineWidth = 2.5
       ctx.beginPath()
       ctx.moveTo(bx, by + len); ctx.lineTo(bx, by); ctx.lineTo(bx + len, by)

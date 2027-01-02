@@ -30,7 +30,7 @@ export default function ReportButton({ analysisId, filename, variant = 'primary'
         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
         {loading ? 'Generating PDF...' : 'Download PDF Report'}
       </button>
-      {err && <span className="text-[11px] text-rust-400 mt-1">{err}</span>}
+      {err && <span className="text-[11px] text-rose-400 mt-1">{err}</span>}
     </div>
   )
 }

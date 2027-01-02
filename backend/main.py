@@ -9,9 +9,8 @@ from typing import Any, Dict, List, Optional
 
 import cv2
 import numpy as np
-from fastapi import Body, FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from audio_processor import analyze_audio
@@ -31,6 +30,7 @@ from video_processor import (
     MAX_UPLOAD_BYTES,
     SUPPORTED_AUDIO_EXTENSIONS,
     SUPPORTED_VIDEO_EXTENSIONS,
+    compute_file_sha256,
     extract_audio_from_video,
     extract_sampled_frames,
     get_ffmpeg_executable,
@@ -69,6 +69,267 @@ def _strip_internal(obj: Any) -> Any:
     if isinstance(obj, list):
         return [_strip_internal(x) for x in obj]
     return obj
+
+
+def _assess_media_verdicts(
+    face_result: Optional[Dict[str, Any]],
+    audio_result: Optional[Dict[str, Any]],
+    lipsync_result: Optional[Dict[str, Any]],
+    visual_result: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """
+    Produces separate, transparent screening verdicts for Video, Audio, and
+    A/V Lip-Sync strictly from measured module metrics.
+    """
+    # --- Video verdict ---
+    if not visual_result or not visual_result.get("available"):
+        video_v = {
+            "label": "NOT AVAILABLE",
+            "status": "unavailable",
+            "score": None,
+            "reason": "No video frames were analyzed.",
+        }
+    else:
+        v_score = visual_result.get("score")
+        vm = visual_result.get("metrics") or {}
+        face_rate = (face_result or {}).get("face_detection_rate", 0.0)
+        spikes = vm.get("jitter_spike_count", 0)
+        cuts = vm.get("scene_cut_count", 0)
+        if v_score is None:
+            video_v = {"label": "INCONCLUSIVE", "status": "inconclusive", "score": None, "reason": "Insufficient visual evidence."}
+        elif v_score < 58 or spikes >= 5:
+            video_v = {
+                "label": "LIKELY FAKE / SUSPICIOUS",
+                "status": "fake",
+                "score": v_score,
+                "reason": f"Visual consistency dropped to {v_score:.1f}% ({spikes} landmark jitter spike(s), {cuts} sharp cut(s)).",
+            }
+        elif v_score >= 70 and face_rate >= 60:
+            video_v = {
+                "label": "LIKELY REAL",
+                "status": "real",
+                "score": v_score,
+                "reason": f"Consistent frame stability ({v_score:.1f}%) with {face_rate:.0f}% face tracking coverage.",
+            }
+        else:
+            video_v = {
+                "label": "INCONCLUSIVE",
+                "status": "inconclusive",
+                "score": v_score,
+                "reason": f"Borderline visual metrics ({v_score:.1f}%, {face_rate:.0f}% face coverage). Manual review advised.",
+            }
+
+    # --- Audio verdict ---
+    if not audio_result or not audio_result.get("available"):
+        audio_v = {
+            "label": "NO AUDIO",
+            "status": "unavailable",
+            "score": None,
+            "reason": (audio_result or {}).get("reason") or "No usable audio stream detected.",
+        }
+    else:
+        a_score = audio_result.get("score")
+        am = audio_result.get("metrics") or {}
+        clip_pct = float(am.get("clipping_ratio", 0.0) or 0.0) * 100.0
+        spikes = int(am.get("abrupt_transitions_count", 0) or 0)
+        snr = am.get("snr_estimate_db")
+        f0_std = am.get("pitch_f0_std_hz")
+        if a_score is None:
+            audio_v = {"label": "INCONCLUSIVE", "status": "inconclusive", "score": None, "reason": "Audio track is nearly silent."}
+        elif a_score < 58 or clip_pct > 1.0 or spikes >= 5 or (f0_std is not None and f0_std < 12.0):
+            notes = []
+            if a_score < 58:
+                notes.append(f"low signal score ({a_score:.1f}%)")
+            if clip_pct > 1.0:
+                notes.append(f"clipping ({clip_pct:.2f}%)")
+            if spikes >= 5:
+                notes.append(f"{spikes} abrupt energy jump(s)")
+            if f0_std is not None and f0_std < 12.0:
+                notes.append(f"flat pitch (σ={f0_std:.1f} Hz)")
+            audio_v = {
+                "label": "LIKELY FAKE / SUSPICIOUS",
+                "status": "fake",
+                "score": a_score,
+                "reason": "Flagged for " + ", ".join(notes) + ". Signal cues alone cannot prove synthetic speech.",
+            }
+        elif a_score >= 70:
+            audio_v = {
+                "label": "LIKELY REAL",
+                "status": "real",
+                "score": a_score,
+                "reason": (
+                    f"Natural acoustic signal ({a_score:.1f}%, SNR {snr} dB"
+                    + (f", pitch σ={f0_std:.1f} Hz" if f0_std is not None else "")
+                    + "). Not proof against cloned voices."
+                ),
+            }
+        else:
+            audio_v = {
+                "label": "INCONCLUSIVE",
+                "status": "inconclusive",
+                "score": a_score,
+                "reason": f"Mixed acoustic indicators ({a_score:.1f}%, {spikes} energy jump(s)). Verify with dedicated audio anti-spoofing.",
+            }
+
+    # --- Lip-Sync verdict ---
+    if not lipsync_result or not lipsync_result.get("available") or lipsync_result.get("lip_sync_score") is None:
+        sync_v = {
+            "label": "NOT AVAILABLE",
+            "status": "unavailable",
+            "score": None,
+            "reason": (lipsync_result or {}).get("reason") or "Insufficient overlapping face/speech data.",
+        }
+    else:
+        ls = lipsync_result.get("lip_sync_score")
+        r = lipsync_result.get("global_correlation")
+        susp_n = len(lipsync_result.get("suspicious_segments") or [])
+        lag = lipsync_result.get("best_lag_seconds")
+        if ls < 52 or susp_n >= 2:
+            sync_v = {
+                "label": "MISMATCH DETECTED",
+                "status": "fake",
+                "score": ls,
+                "reason": f"Lip-sync {ls:.1f}% with {susp_n} suspicious interval(s) (r={r:.2f}, lag={lag:+.2f}s).",
+            }
+        elif ls >= 68 and susp_n == 0:
+            sync_v = {
+                "label": "ALIGNED (LIKELY REAL)",
+                "status": "real",
+                "score": ls,
+                "reason": f"Consistent mouth-to-speech alignment ({ls:.1f}%, r={r:.2f}, lag={lag:+.2f}s).",
+            }
+        else:
+            sync_v = {
+                "label": "INCONCLUSIVE",
+                "status": "inconclusive",
+                "score": ls,
+                "reason": f"Borderline alignment ({ls:.1f}%, {susp_n} flagged interval(s), r={r:.2f}).",
+            }
+
+    return {"video": video_v, "audio": audio_v, "lipsync": sync_v}
+
+
+def _build_detector_matrix(
+    face_result: Optional[Dict[str, Any]],
+    audio_result: Optional[Dict[str, Any]],
+    lipsync_result: Optional[Dict[str, Any]],
+    visual_result: Optional[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """
+    DeepFake-O-Meter inspired multi-detector consensus matrix listing every
+    executed module alongside transparent status for optional neural checkpoints.
+    """
+    detectors: List[Dict[str, Any]] = []
+
+    if face_result is not None:
+        fr = face_result.get("face_detection_rate")
+        detectors.append({
+            "id": "face_mesh",
+            "name": "Facial Landmark Mesh",
+            "engine": face_result.get("method") or "mediapipe_face_mesh",
+            "modality": "Video",
+            "score": fr,
+            "weight": "Supportive",
+            "status": "ok" if (fr is not None and fr >= 65) else ("warn" if (fr is not None and fr >= 25) else "unavailable"),
+            "finding": f"Face tracked in {face_result.get('frames_with_face', 0)}/{face_result.get('total_frames_analyzed', 0)} frames ({fr or 0:.1f}%).",
+        })
+
+    if lipsync_result is not None:
+        ls = lipsync_result.get("lip_sync_score")
+        susp_n = len(lipsync_result.get("suspicious_segments") or [])
+        detectors.append({
+            "id": "lipsync_corr",
+            "name": "Lip-Sync Cross-Correlation",
+            "engine": "MediaPipe MAR × Librosa RMS",
+            "modality": "Multimodal",
+            "score": ls,
+            "weight": "Primary (45%)",
+            "status": (
+                "unavailable" if ls is None else ("suspicious" if (ls < 52 or susp_n >= 2) else ("ok" if (ls >= 68 and susp_n == 0) else "warn"))
+            ),
+            "finding": (
+                f"Zero-lag r={lipsync_result.get('global_correlation', 0):.2f}, {susp_n} flagged mismatch interval(s)."
+                if ls is not None
+                else (lipsync_result.get("reason") or "Insufficient overlapping face/speech data.")
+            ),
+        })
+
+        av = lipsync_result.get("av_sync_score")
+        lag = lipsync_result.get("best_lag_seconds")
+        detectors.append({
+            "id": "av_lag",
+            "name": "A/V Lag & Stream Drift",
+            "engine": "Sliding-Window Lag Scan (±1.0 s)",
+            "modality": "Multimodal",
+            "score": av,
+            "weight": "Primary (25%)",
+            "status": "unavailable" if av is None else ("suspicious" if av < 50 else ("ok" if av >= 70 else "warn")),
+            "finding": (
+                f"Peak alignment offset {lag:+.2f}s (stream Δ={lipsync_result.get('duration_difference_sec', 0):.2f}s)."
+                if av is not None and lag is not None
+                else "Requires active overlapping audio and visible speaker."
+            ),
+        })
+
+    if audio_result is not None:
+        asc = audio_result.get("score")
+        am = audio_result.get("metrics") or {}
+        detectors.append({
+            "id": "audio_dsp",
+            "name": "Acoustic & Pitch Forensics",
+            "engine": "Librosa (RMS · MFCC · Flux · YIN F0)",
+            "modality": "Audio",
+            "score": asc,
+            "weight": "Secondary (15%)",
+            "status": "unavailable" if asc is None else ("suspicious" if asc < 58 else ("ok" if asc >= 70 else "warn")),
+            "finding": (
+                f"SNR {am.get('snr_estimate_db', 'N/A')} dB, {am.get('abrupt_transitions_count', 0)} jump(s), MFCC σ={am.get('mfcc_std_mean', 'N/A')}."
+                if audio_result.get("available")
+                else (audio_result.get("reason") or "No usable audio stream.")
+            ),
+        })
+
+    if visual_result is not None:
+        vsc = visual_result.get("score")
+        vm = visual_result.get("metrics") or {}
+        detectors.append({
+            "id": "visual_consistency",
+            "name": "Frame & Sharpness Consistency",
+            "engine": "OpenCV Laplacian + Jitter Tracker",
+            "modality": "Video",
+            "score": vsc,
+            "weight": "Secondary (15%)",
+            "status": "unavailable" if vsc is None else ("suspicious" if vsc < 58 else ("ok" if vsc >= 70 else "warn")),
+            "finding": (
+                f"{vm.get('scene_cut_count', 0)} cut(s), {vm.get('jitter_spike_count', 0)} landmark spike(s), {vm.get('sharpness_anomaly_count', 0)} blur contrast event(s)."
+                if visual_result.get("available")
+                else "No frames available."
+            ),
+        })
+
+    # Transparent optional neural model slots (never faked!)
+    detectors.append({
+        "id": "syncnet_optional",
+        "name": "SyncNet v2 Neural Checkpoint",
+        "engine": "Optional Pretrained Model",
+        "modality": "Multimodal",
+        "score": None,
+        "weight": "Optional",
+        "status": "ok" if _check_syncnet_available() else "not_installed",
+        "finding": "Checkpoint detected in backend/models/." if _check_syncnet_available() else "Not installed; using lightweight MAR×RMS cross-correlation.",
+    })
+    detectors.append({
+        "id": "audio_antispoof_optional",
+        "name": "Neural Audio Anti-Spoofing",
+        "engine": "Optional Pretrained Model",
+        "modality": "Audio",
+        "score": None,
+        "weight": "Optional",
+        "status": "not_installed",
+        "finding": "Not installed; using Librosa acoustic & F0 signal screening.",
+    })
+
+    return detectors
 
 
 def _classify_multimodal(
@@ -260,8 +521,9 @@ def api_analyze_video(file: UploadFile = File(...)) -> Dict[str, Any]:
             frames_bgr, timestamps, face_raw, lipsync_result=lipsync_res, screenshots_dir=shot_dir
         )
 
-        # 7. Compute overall screening assessment
         assessment = _classify_multimodal(face_raw, audio_raw, lipsync_res, visual_res)
+        media_verdicts = _assess_media_verdicts(face_raw, audio_raw, lipsync_res, visual_res)
+        detectors = _build_detector_matrix(face_raw, audio_raw, lipsync_res, visual_res)
 
         created_at = datetime.now(timezone.utc).isoformat()
         payload = {
@@ -274,6 +536,8 @@ def api_analyze_video(file: UploadFile = File(...)) -> Dict[str, Any]:
             "overall_summary": assessment["summary"],
             "composite_indicator": assessment.get("composite_indicator"),
             "assessment_reasons": assessment.get("reasons", []),
+            "media_verdicts": media_verdicts,
+            "detectors": detectors,
             "face_analysis": _strip_internal(face_raw),
             "audio_analysis": _strip_internal(audio_raw),
             "lipsync_analysis": _strip_internal(lipsync_res),
@@ -358,14 +622,23 @@ def api_analyze_audio(file: UploadFile = File(...)) -> Dict[str, Any]:
             classification = "INCONCLUSIVE"
 
         created_at = datetime.now(timezone.utc).isoformat()
+        media_verdicts = _assess_media_verdicts(None, clean_audio, None, None)
+        detectors = _build_detector_matrix(None, clean_audio, None, None)
         payload = {
             "id": analysis_id,
             "filename": filename,
             "analysis_type": "audio",
             "created_at": created_at,
-            "metadata": {"file_size": file_size, "duration": clean_audio.get("duration"), "sample_rate": clean_audio.get("sample_rate")},
+            "metadata": {
+                "file_size": file_size,
+                "file_sha256": compute_file_sha256(input_path),
+                "duration": clean_audio.get("duration"),
+                "sample_rate": clean_audio.get("sample_rate"),
+            },
             "overall_classification": classification,
             "overall_summary": clean_audio.get("summary", ""),
+            "media_verdicts": media_verdicts,
+            "detectors": detectors,
             "audio_analysis": clean_audio,
             "disclaimer": "Waveform and spectral characteristics alone cannot prove synthetic speech or authenticity.",
         }
@@ -543,6 +816,8 @@ def _run_video_analysis_pipeline(video_path: str, filename: str, analysis_id: st
         frames_bgr, timestamps, face_raw, lipsync_result=lipsync_res, screenshots_dir=shot_dir
     )
     assessment = _classify_multimodal(face_raw, audio_raw, lipsync_res, visual_res)
+    media_verdicts = _assess_media_verdicts(face_raw, audio_raw, lipsync_res, visual_res)
+    detectors = _build_detector_matrix(face_raw, audio_raw, lipsync_res, visual_res)
 
     created_at = datetime.now(timezone.utc).isoformat()
     payload = {
@@ -555,6 +830,8 @@ def _run_video_analysis_pipeline(video_path: str, filename: str, analysis_id: st
         "overall_summary": assessment["summary"],
         "composite_indicator": assessment.get("composite_indicator"),
         "assessment_reasons": assessment.get("reasons", []),
+        "media_verdicts": media_verdicts,
+        "detectors": detectors,
         "face_analysis": _strip_internal(face_raw),
         "audio_analysis": _strip_internal(audio_raw),
         "lipsync_analysis": _strip_internal(lipsync_res),
@@ -657,14 +934,23 @@ def api_analyze_demo(kind: str, filename: str) -> Dict[str, Any]:
             else:
                 classification = "INCONCLUSIVE"
             created_at = datetime.now(timezone.utc).isoformat()
+            media_verdicts = _assess_media_verdicts(None, clean_audio, None, None)
+            detectors = _build_detector_matrix(None, clean_audio, None, None)
             payload = {
                 "id": analysis_id,
                 "filename": filename,
                 "analysis_type": "audio",
                 "created_at": created_at,
-                "metadata": {"file_size": target.stat().st_size, "duration": clean_audio.get("duration"), "sample_rate": clean_audio.get("sample_rate")},
+                "metadata": {
+                    "file_size": target.stat().st_size,
+                    "file_sha256": compute_file_sha256(str(target)),
+                    "duration": clean_audio.get("duration"),
+                    "sample_rate": clean_audio.get("sample_rate"),
+                },
                 "overall_classification": classification,
                 "overall_summary": clean_audio.get("summary", ""),
+                "media_verdicts": media_verdicts,
+                "detectors": detectors,
                 "audio_analysis": clean_audio,
                 "disclaimer": "Waveform and spectral characteristics alone cannot prove synthetic speech or authenticity.",
             }
