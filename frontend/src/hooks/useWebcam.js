@@ -75,7 +75,7 @@ export function useWebcam() {
       const bw = result.bbox.w * w
       const bh = result.bbox.h * h
       const len = Math.max(12, Math.min(bw, bh) * 0.18)
-      ctx.strokeStyle = '#c89b52'
+      ctx.strokeStyle = '#0f766e'
       ctx.lineWidth = 2.5
       ctx.beginPath()
       ctx.moveTo(bx, by + len); ctx.lineTo(bx, by); ctx.lineTo(bx + len, by)
@@ -98,11 +98,11 @@ export function useWebcam() {
       ctx.stroke()
     }
 
-    drawPoly(result.face_oval, 'rgba(200, 155, 82, 0.55)', 1.4)
-    drawPoly(result.left_eye, 'rgba(236, 234, 228, 0.75)', 1.4)
-    drawPoly(result.right_eye, 'rgba(236, 234, 228, 0.75)', 1.4)
-    drawPoly(result.mouth_outer, 'rgba(200, 155, 82, 0.8)', 1.5)
-    drawPoly(result.mouth_inner, result.mar > 0.25 ? '#c89b52' : '#6f9e83', 2.2)
+    drawPoly(result.face_oval, 'rgba(45, 212, 191, 0.7)', 1.4)
+    drawPoly(result.left_eye, 'rgba(255, 255, 255, 0.85)', 1.4)
+    drawPoly(result.right_eye, 'rgba(255, 255, 255, 0.85)', 1.4)
+    drawPoly(result.mouth_outer, 'rgba(45, 212, 191, 0.9)', 1.6)
+    drawPoly(result.mouth_inner, result.mar > 0.25 ? '#2dd4bf' : '#22c55e', 2.2)
   }, [])
 
   const stopSpeechRecognition = useCallback(() => {

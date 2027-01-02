@@ -7,59 +7,59 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Bespoke warm graphite + bone + muted brass forensic palette
-        void: '#10100e',
+        // Real-world crisp light enterprise palette (Stripe / Linear / Axon style)
+        void: '#f4f6f8',
         navy: {
-          950: '#131311',
-          900: '#181815',
-          850: '#1f1f1b',
-          800: '#272621',
-          700: '#35342d',
+          950: '#f8fafc',
+          900: '#ffffff',
+          850: '#f1f5f9',
+          800: '#e2e8f0',
+          700: '#cbd5e1',
         },
         brass: {
-          300: '#dfb979',
-          400: '#c89b52',
-          500: '#b38640',
-          600: '#946d31',
+          300: '#0d9488', // crisp teal accent text/icons
+          400: '#0f766e', // primary teal accent
+          500: '#115e59', // deeper teal hover
+          600: '#134e4a',
         },
         sage: {
-          300: '#8fb8a0',
-          400: '#6f9e83',
-          500: '#558268',
+          300: '#15803d', // strong readable green text on light pills
+          400: '#16a34a',
+          500: '#15803d',
         },
         rust: {
-          300: '#d88278',
-          400: '#c45f55',
-          500: '#a84a41',
+          300: '#b91c1c', // strong readable crimson text on light pills
+          400: '#dc2626',
+          500: '#b91c1c',
         },
         bone: {
-          100: '#eceae4',
-          200: '#d3d0c7',
-          300: '#a8a499',
-          400: '#78746a',
+          100: '#0f172a', // primary dark slate ink
+          200: '#334155', // body slate ink
+          300: '#475569', // secondary ink
+          400: '#64748b', // muted caption ink
         },
         cyber: {
-          blue: '#b38640',
-          electric: '#c89b52',
-          cyan: '#c89b52',
-          glow: '#6f9e83',
-          purple: '#78746a',
-          violet: '#a8a499',
-          emerald: '#6f9e83',
-          amber: '#c89b52',
-          rose: '#c45f55',
+          blue: '#0f172a',
+          electric: '#0f766e',
+          cyan: '#0f766e',
+          glow: '#15803d',
+          purple: '#475569',
+          violet: '#64748b',
+          emerald: '#15803d',
+          amber: '#b45309',
+          rose: '#b91c1c',
         },
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['"Space Grotesk"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        display: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        'glow-cyan': '0 1px 0 0 rgba(200, 155, 82, 0.08), 0 8px 24px -14px rgba(0, 0, 0, 0.7)',
-        'glow-blue': '0 8px 24px -14px rgba(0, 0, 0, 0.7)',
-        'glow-purple': '0 8px 24px -14px rgba(0, 0, 0, 0.7)',
-        'glass': '0 1px 0 0 rgba(236, 234, 228, 0.03) inset, 0 10px 28px -18px rgba(0, 0, 0, 0.72)',
+        'glow-cyan': '0 1px 2px rgba(15, 23, 42, 0.06)',
+        'glow-blue': '0 1px 2px rgba(15, 23, 42, 0.06)',
+        'glow-purple': '0 1px 2px rgba(15, 23, 42, 0.06)',
+        'glass': '0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04)',
       },
     },
   },

@@ -9,9 +9,10 @@ from typing import Any, Dict, List, Optional
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, Response, UploadFile
+from fastapi import Body, FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
 from audio_processor import analyze_audio
 from database import (
@@ -474,6 +475,315 @@ def api_delete_history_item(analysis_id: str) -> Dict[str, Any]:
     if not ok:
         raise HTTPException(status_code=404, detail="Analysis record not found.")
     return {"deleted": True, "id": analysis_id}
+
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEMO_VIDEOS_DIR = PROJECT_ROOT / "demo_videos"
+DEMO_AUDIOS_DIR = PROJECT_ROOT / "demo_audios"
+
+DEMO_DESCRIPTIONS = {
+    "01_authentic_synced.mp4": "Original naturally synced speaker clip (baseline).",
+    "02_desync_delayed_audio.mp4": "Audio delayed +0.85 s to test lag detection.",
+    "03_replaced_audio_mismatch.mp4": "Audio swapped with a different speech track.",
+    "04_muted_no_audio.mp4": "Audio stripped to verify NOT AVAILABLE handling.",
+    "05_spliced_audio_glitches.mp4": "Delayed, muted cutouts, and clipped burst.",
+    "01_clean_speech.wav": "Clean 16 kHz mono baseline speech.",
+    "02_noisy_low_snr.wav": "Speech mixed with pink background noise.",
+    "03_spliced_clipped_glitches.wav": "Muted cutouts with clipped gain burst.",
+    "sample_audio_only.wav": "Full sample speech track.",
+}
+
+
+class SaveLiveSessionRequest(BaseModel):
+    session_name: str = Field(default="Live Monitor Session", max_length=120)
+    duration: Optional[float] = None
+    verdict: str = "INCONCLUSIVE"
+    composite_score: Optional[float] = None
+    lip_sync_score: Optional[float] = None
+    correlation: Optional[float] = None
+    face_detected: bool = False
+    voice_stats: Dict[str, Any] = Field(default_factory=dict)
+    style_stats: Dict[str, Any] = Field(default_factory=dict)
+    transcript_entries: List[Dict[str, Any]] = Field(default_factory=list)
+    timeline: List[Dict[str, Any]] = Field(default_factory=list)
+    reasons: List[str] = Field(default_factory=list)
+
+
+def _run_video_analysis_pipeline(video_path: str, filename: str, analysis_id: str, temp_dir: str, shot_dir: str) -> Dict[str, Any]:
+    file_size = os.path.getsize(video_path)
+    validate_video_file(filename, file_size)
+
+    frames_bgr, timestamps, meta = extract_sampled_frames(video_path, target_fps=10.0, max_frames=240, max_width=640)
+    if not frames_bgr:
+        raise HTTPException(status_code=422, detail="Could not decode any video frames from the uploaded file.")
+
+    wav_path = os.path.join(temp_dir, "extracted_audio.wav")
+    audio_extract = extract_audio_from_video(video_path, wav_path, sample_rate=16000)
+    meta["audio_duration"] = audio_extract.get("audio_duration")
+    meta["audio_extracted"] = audio_extract.get("extracted", False)
+
+    face_raw = analyze_faces_in_frames(frames_bgr, timestamps)
+
+    os.makedirs(shot_dir, exist_ok=True)
+    spec_save = os.path.join(shot_dir, "spectrogram.png")
+    if audio_extract.get("extracted"):
+        audio_raw = analyze_audio(wav_path, sample_rate=16000, spectrogram_save_path=spec_save)
+    else:
+        audio_raw = {
+            "available": False,
+            "reason": audio_extract.get("reason") or "No audio track found.",
+            "score": None,
+            "summary": "No audio stream was available to analyze.",
+            "anomalies": [],
+            "timeline": {"waveform": [], "energy": []},
+        }
+
+    lipsync_res = detect_lipsync(face_raw, audio_raw, timestamps)
+    visual_res = analyze_visuals(
+        frames_bgr, timestamps, face_raw, lipsync_result=lipsync_res, screenshots_dir=shot_dir
+    )
+    assessment = _classify_multimodal(face_raw, audio_raw, lipsync_res, visual_res)
+
+    created_at = datetime.now(timezone.utc).isoformat()
+    payload = {
+        "id": analysis_id,
+        "filename": filename,
+        "analysis_type": "video",
+        "created_at": created_at,
+        "metadata": meta,
+        "overall_classification": assessment["classification"],
+        "overall_summary": assessment["summary"],
+        "composite_indicator": assessment.get("composite_indicator"),
+        "assessment_reasons": assessment.get("reasons", []),
+        "face_analysis": _strip_internal(face_raw),
+        "audio_analysis": _strip_internal(audio_raw),
+        "lipsync_analysis": _strip_internal(lipsync_res),
+        "visual_analysis": _strip_internal(visual_res),
+        "disclaimer": (
+            "This analysis provides automated multimedia forensic screening indicators. "
+            "Results are not definitive proof of authenticity or manipulation and should be interpreted with additional verification."
+        ),
+    }
+
+    save_analysis({
+        "id": analysis_id,
+        "filename": filename,
+        "analysis_type": "video",
+        "created_at": created_at,
+        "duration": meta.get("duration"),
+        "file_size": file_size,
+        "overall_classification": assessment["classification"],
+        "lip_sync_score": lipsync_res.get("lip_sync_score"),
+        "av_sync_score": lipsync_res.get("av_sync_score"),
+        "audio_score": audio_raw.get("score"),
+        "visual_score": visual_res.get("score"),
+        "face_detection_rate": face_raw.get("face_detection_rate"),
+        "summary": assessment["summary"],
+        "result_json": payload,
+        "screenshots_dir": shot_dir,
+    })
+    return payload
+
+
+@app.get("/api/demo-files")
+def api_list_demo_files() -> Dict[str, Any]:
+    videos = []
+    if DEMO_VIDEOS_DIR.is_dir():
+        for p in sorted(DEMO_VIDEOS_DIR.iterdir()):
+            if p.is_file() and p.suffix.lower() in SUPPORTED_VIDEO_EXTENSIONS:
+                videos.append({
+                    "name": p.name,
+                    "kind": "video",
+                    "size": p.stat().st_size,
+                    "description": DEMO_DESCRIPTIONS.get(p.name, "Built-in demo video clip."),
+                })
+    audios = []
+    if DEMO_AUDIOS_DIR.is_dir():
+        for p in sorted(DEMO_AUDIOS_DIR.iterdir()):
+            if p.is_file() and p.suffix.lower() in SUPPORTED_AUDIO_EXTENSIONS:
+                audios.append({
+                    "name": p.name,
+                    "kind": "audio",
+                    "size": p.stat().st_size,
+                    "description": DEMO_DESCRIPTIONS.get(p.name, "Built-in demo audio clip."),
+                })
+    return {"videos": videos, "audios": audios}
+
+
+@app.post("/api/analyze-demo/{kind}/{filename}")
+def api_analyze_demo(kind: str, filename: str) -> Dict[str, Any]:
+    # Strict filename-only guard against path traversal
+    if "/" in filename or "\\" in filename or ".." in filename:
+        raise HTTPException(status_code=400, detail="Invalid demo filename.")
+
+    if kind == "video":
+        target = (DEMO_VIDEOS_DIR / filename).resolve()
+        if not str(target).startswith(str(DEMO_VIDEOS_DIR.resolve())) or not target.is_file():
+            raise HTTPException(status_code=404, detail="Demo video not found.")
+        analysis_id = str(uuid.uuid4())
+        temp_dir = tempfile.mkdtemp(prefix="deeptrace_demo_")
+        shot_dir = str(SCREENSHOTS_DIR / analysis_id)
+        try:
+            return _run_video_analysis_pipeline(str(target), filename, analysis_id, temp_dir, shot_dir)
+        except HTTPException:
+            shutil.rmtree(shot_dir, ignore_errors=True)
+            raise
+        except Exception as exc:
+            shutil.rmtree(shot_dir, ignore_errors=True)
+            raise HTTPException(status_code=500, detail=f"Demo analysis failed: {exc}")
+        finally:
+            shutil.rmtree(temp_dir, ignore_errors=True)
+
+    if kind == "audio":
+        target = (DEMO_AUDIOS_DIR / filename).resolve()
+        if not str(target).startswith(str(DEMO_AUDIOS_DIR.resolve())) or not target.is_file():
+            raise HTTPException(status_code=404, detail="Demo audio not found.")
+        analysis_id = str(uuid.uuid4())
+        shot_dir = str(SCREENSHOTS_DIR / analysis_id)
+        try:
+            os.makedirs(shot_dir, exist_ok=True)
+            spec_save = os.path.join(shot_dir, "spectrogram.png")
+            audio_raw = analyze_audio(str(target), sample_rate=16000, spectrogram_save_path=spec_save)
+            if not audio_raw.get("available"):
+                raise HTTPException(status_code=422, detail=audio_raw.get("reason") or "Unable to analyze audio.")
+            clean_audio = _strip_internal(audio_raw)
+            score = clean_audio.get("score")
+            if score is None:
+                classification = "INCONCLUSIVE"
+            elif score < 55:
+                classification = "SUSPICIOUS / POTENTIALLY MANIPULATED"
+            elif score >= 72:
+                classification = "LIKELY AUTHENTIC"
+            else:
+                classification = "INCONCLUSIVE"
+            created_at = datetime.now(timezone.utc).isoformat()
+            payload = {
+                "id": analysis_id,
+                "filename": filename,
+                "analysis_type": "audio",
+                "created_at": created_at,
+                "metadata": {"file_size": target.stat().st_size, "duration": clean_audio.get("duration"), "sample_rate": clean_audio.get("sample_rate")},
+                "overall_classification": classification,
+                "overall_summary": clean_audio.get("summary", ""),
+                "audio_analysis": clean_audio,
+                "disclaimer": "Waveform and spectral characteristics alone cannot prove synthetic speech or authenticity.",
+            }
+            save_analysis({
+                "id": analysis_id,
+                "filename": filename,
+                "analysis_type": "audio",
+                "created_at": created_at,
+                "duration": clean_audio.get("duration"),
+                "file_size": target.stat().st_size,
+                "overall_classification": classification,
+                "lip_sync_score": None,
+                "av_sync_score": None,
+                "audio_score": score,
+                "visual_score": None,
+                "face_detection_rate": None,
+                "summary": clean_audio.get("summary", ""),
+                "result_json": payload,
+                "screenshots_dir": shot_dir,
+            })
+            return payload
+        except HTTPException:
+            shutil.rmtree(shot_dir, ignore_errors=True)
+            raise
+        except Exception as exc:
+            shutil.rmtree(shot_dir, ignore_errors=True)
+            raise HTTPException(status_code=500, detail=f"Demo audio analysis failed: {exc}")
+
+    raise HTTPException(status_code=400, detail="Kind must be 'video' or 'audio'.")
+
+
+@app.post("/api/save-live-session")
+def api_save_live_session(req: SaveLiveSessionRequest) -> Dict[str, Any]:
+    analysis_id = str(uuid.uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+    verdict = req.verdict
+    if verdict not in ("LIKELY AUTHENTIC", "SUSPICIOUS / POTENTIALLY MANIPULATED", "INCONCLUSIVE"):
+        verdict = "SUSPICIOUS / POTENTIALLY MANIPULATED" if "SUSPICIOUS" in verdict else "INCONCLUSIVE"
+
+    summary = " ".join(req.reasons) if req.reasons else (
+        f"Live Monitor session captured {req.style_stats.get('wordCount', 0)} word(s) "
+        f"and {req.style_stats.get('sentenceCount', 0)} sentence(s)."
+    )
+
+    payload = {
+        "id": analysis_id,
+        "filename": req.session_name.strip() or "Live Monitor Session",
+        "analysis_type": "live",
+        "created_at": created_at,
+        "metadata": {
+            "duration": round(float(req.duration or 0.0), 2),
+            "resolution": "Live Webcam",
+            "audio_codec": "Web Audio API",
+            "file_size": 0,
+        },
+        "overall_classification": verdict,
+        "overall_summary": summary,
+        "composite_indicator": req.composite_score,
+        "assessment_reasons": req.reasons,
+        "face_analysis": {
+            "available": True,
+            "method": "mediapipe_face_mesh_live",
+            "face_detected": req.face_detected,
+            "face_detection_rate": 100.0 if req.face_detected else 0.0,
+            "frames_with_face": 1 if req.face_detected else 0,
+            "total_frames_analyzed": 1,
+        },
+        "audio_analysis": {
+            "available": req.voice_stats.get("score") is not None,
+            "method": "web_audio_fft_live_v1",
+            "score": req.voice_stats.get("score"),
+            "metrics": req.voice_stats,
+            "summary": req.voice_stats.get("label", "Live microphone FFT screening."),
+        },
+        "lipsync_analysis": {
+            "available": req.lip_sync_score is not None,
+            "method": "live_rolling_correlation_v1",
+            "lip_sync_score": req.lip_sync_score,
+            "av_sync_score": req.lip_sync_score,
+            "global_correlation": req.correlation,
+            "timeline": [
+                {"t": i, "mouth": p.get("mouth", 0), "audio": p.get("audio", 0)}
+                for i, p in enumerate(req.timeline[-60:])
+            ],
+            "explanation": summary,
+        },
+        "visual_analysis": {
+            "available": False,
+            "score": None,
+            "anomalies": [],
+            "keyframes": [],
+            "summary": "Offline frame-by-frame visual inspection is only executed for uploaded video files.",
+        },
+        "style_stats": req.style_stats,
+        "transcript_entries": req.transcript_entries,
+        "disclaimer": (
+            "This report captures live screening indicators (rolling lip-sync, FFT voice dynamics, "
+            "and linguistic phrasing heuristics). Results are not definitive proof of authenticity or manipulation."
+        ),
+    }
+
+    save_analysis({
+        "id": analysis_id,
+        "filename": payload["filename"],
+        "analysis_type": "live",
+        "created_at": created_at,
+        "duration": payload["metadata"]["duration"],
+        "file_size": 0,
+        "overall_classification": verdict,
+        "lip_sync_score": req.lip_sync_score,
+        "av_sync_score": req.lip_sync_score,
+        "audio_score": req.voice_stats.get("score"),
+        "visual_score": None,
+        "face_detection_rate": 100.0 if req.face_detected else 0.0,
+        "summary": summary,
+        "result_json": payload,
+        "screenshots_dir": None,
+    })
+    return payload
 
 
 @app.get("/api/report/{analysis_id}")

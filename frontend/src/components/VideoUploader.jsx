@@ -77,8 +77,8 @@ export default function VideoUploader({
           onClick={() => inputRef.current?.click()}
           className={`relative cursor-pointer rounded-2xl border-2 border-dashed p-10 sm:p-14 text-center transition-all duration-300 ${
             dragging
-              ? 'border-brass-400 bg-brass-500/10 shadow-glow-cyan'
-              : 'border-brass-400/25 bg-navy-900/50 hover:border-brass-400/60 hover:bg-navy-900/80'
+              ? 'border-brass-400 bg-teal-50 shadow-glow-cyan'
+              : 'border-teal-200 bg-white hover:border-brass-400/60 hover:bg-navy-900/80'
           }`}
         >
           <input
@@ -88,10 +88,10 @@ export default function VideoUploader({
             className="hidden"
             onChange={(e) => validateAndPick(e.target.files?.[0])}
           />
-          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-brass-500/20 to-bone-400/20 border border-brass-400/35 flex items-center justify-center mb-5 shadow-glow-cyan">
+          <div className="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-brass-500/20 to-bone-400/20 border border-teal-300 flex items-center justify-center mb-5 shadow-glow-cyan">
             <UploadCloud className="w-8 h-8 text-brass-300" />
           </div>
-          <h3 className="text-lg sm:text-xl font-display font-semibold text-white">
+          <h3 className="text-lg sm:text-xl font-display font-semibold text-slate-900">
             Drop Video Evidence Here
           </h3>
           <p className="mt-2 text-sm text-bone-300 max-w-md mx-auto">
@@ -99,7 +99,7 @@ export default function VideoUploader({
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             {['MP4', 'MOV', 'AVI', 'WebM'].map((fmt) => (
-              <span key={fmt} className="cyber-badge border-brass-400/25 bg-navy-950/70 text-brass-300">
+              <span key={fmt} className="cyber-badge border-teal-200 bg-navy-950/70 text-brass-300">
                 {fmt}
               </span>
             ))}
@@ -107,7 +107,7 @@ export default function VideoUploader({
         </div>
       ) : (
         <div className="glass-panel p-5 space-y-4">
-          <div className="relative rounded-xl overflow-hidden bg-black border border-brass-400/20 aspect-video max-h-[420px] flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden bg-black border border-slate-200 aspect-video max-h-[420px] flex items-center justify-center">
             <video
               ref={videoRef}
               src={videoUrl}
@@ -126,7 +126,7 @@ export default function VideoUploader({
               }}
             />
             {analyzing && (
-              <div className="absolute inset-0 bg-navy-950/75 backdrop-blur-sm scan-overlay flex flex-col items-center justify-center text-center p-6">
+              <div className="absolute inset-0 bg-white/90 backdrop-blur-sm scan-overlay flex flex-col items-center justify-center text-center p-6">
                 <div className="w-16 h-16 rounded-full border-2 border-brass-400/30 border-t-brass-300 animate-spin mb-4" />
                 <p className="font-display font-semibold text-brass-300 text-lg">
                   Running Multimodal Forensic Scan
@@ -141,7 +141,7 @@ export default function VideoUploader({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="glass-subtle p-3">
               <div className="text-[10px] font-mono uppercase text-bone-300">Filename</div>
-              <div className="text-xs font-medium text-white truncate mt-1" title={file.name}>
+              <div className="text-xs font-medium text-slate-900 truncate mt-1" title={file.name}>
                 {file.name}
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function VideoUploader({
                 {playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {playing ? 'Pause' : 'Play'}
               </button>
-              <button onClick={onRemove} disabled={analyzing} className="btn-ghost text-rust-300 hover:text-rust-300 hover:bg-rust-500/10 text-xs">
+              <button onClick={onRemove} disabled={analyzing} className="btn-ghost text-rust-300 hover:text-rust-300 hover:bg-red-50 text-xs">
                 <Trash2 className="w-4 h-4" />
                 Remove Video
               </button>
@@ -184,7 +184,7 @@ export default function VideoUploader({
       )}
 
       {displayError && (
-        <div className="flex items-start gap-3 p-4 rounded-xl border border-rust-400/35 bg-rust-500/10 text-rust-300 text-sm">
+        <div className="flex items-start gap-3 p-4 rounded-xl border border-red-300 bg-red-50 text-rust-300 text-sm">
           <AlertCircle className="w-5 h-5 shrink-0 text-rust-400 mt-0.5" />
           <span>{displayError}</span>
         </div>

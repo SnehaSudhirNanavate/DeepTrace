@@ -23,17 +23,17 @@ from reportlab.platypus import (
     TableStyle,
 )
 
-NAVY_DARK = colors.HexColor("#131311")
-NAVY_CARD = colors.HexColor("#1b1b17")
-CYAN = colors.HexColor("#c89b52")
-ELECTRIC = colors.HexColor("#dfb979")
-PURPLE = colors.HexColor("#78746a")
-SLATE_LIGHT = colors.HexColor("#eceae4")
-SLATE_MUTED = colors.HexColor("#78746a")
-SLATE_BORDER = colors.HexColor("#d6d3cb")
-EMERALD = colors.HexColor("#558268")
-ROSE = colors.HexColor("#a84a41")
-AMBER = colors.HexColor("#b38640")
+NAVY_DARK = colors.HexColor("#0f172a")
+NAVY_CARD = colors.HexColor("#1e293b")
+CYAN = colors.HexColor("#0f766e")
+ELECTRIC = colors.HexColor("#2dd4bf")
+PURPLE = colors.HexColor("#64748b")
+SLATE_LIGHT = colors.HexColor("#f1f5f9")
+SLATE_MUTED = colors.HexColor("#64748b")
+SLATE_BORDER = colors.HexColor("#cbd5e1")
+EMERALD = colors.HexColor("#15803d")
+ROSE = colors.HexColor("#b91c1c")
+AMBER = colors.HexColor("#b45309")
 
 
 def _build_logo_drawing(width: float = 42, height: float = 34) -> Drawing:
@@ -62,24 +62,24 @@ def _render_lipsync_chart_png(lipsync: Dict[str, Any]) -> Optional[io.BytesIO]:
         audio = [p["audio"] for p in timeline]
 
         fig, ax = plt.subplots(figsize=(7.2, 2.3), dpi=140)
-        fig.patch.set_facecolor("#131311")
-        ax.set_facecolor("#181815")
+        fig.patch.set_facecolor("#ffffff")
+        ax.set_facecolor("#f8fafc")
 
         # Shade suspicious segments
         for seg in lipsync.get("suspicious_segments", []):
-            ax.axvspan(seg["start"], seg["end"], color="#c45f55", alpha=0.22, label="_nolegend_")
+            ax.axvspan(seg["start"], seg["end"], color="#dc2626", alpha=0.14, label="_nolegend_")
 
-        ax.plot(ts, mouth, color="#c89b52", linewidth=1.6, label="Mouth Activity (MAR)")
-        ax.plot(ts, audio, color="#a8a499", linewidth=1.5, linestyle="-", alpha=0.9, label="Audio Energy (RMS)")
+        ax.plot(ts, mouth, color="#0f766e", linewidth=1.7, label="Mouth Activity (MAR)")
+        ax.plot(ts, audio, color="#64748b", linewidth=1.5, linestyle="-", alpha=0.9, label="Audio Energy (RMS)")
         ax.set_ylim(-0.05, 1.08)
-        ax.set_xlabel("Time (seconds)", color="#a8a499", fontsize=8)
-        ax.set_ylabel("Normalized Activity", color="#a8a499", fontsize=8)
-        ax.set_title("Lip-Sync Timeline — Mouth Movement vs. Audio Energy", color="#c89b52", fontsize=9.5, fontweight="bold", pad=8)
-        ax.tick_params(colors="#78746a", labelsize=7.5)
-        ax.grid(color="#2d2c27", linestyle="--", linewidth=0.5, alpha=0.8)
+        ax.set_xlabel("Time (seconds)", color="#475569", fontsize=8)
+        ax.set_ylabel("Normalized Activity", color="#475569", fontsize=8)
+        ax.set_title("Lip-Sync Timeline — Mouth Movement vs. Audio Energy", color="#0f172a", fontsize=9.5, fontweight="bold", pad=8)
+        ax.tick_params(colors="#64748b", labelsize=7.5)
+        ax.grid(color="#e2e8f0", linestyle="--", linewidth=0.5, alpha=0.9)
         for spine in ax.spines.values():
-            spine.set_color("#2d2c27")
-        ax.legend(loc="upper right", frameon=True, facecolor="#1f1f1b", edgecolor="#35342d", labelcolor="#eceae4", fontsize=7.5)
+            spine.set_color("#cbd5e1")
+        ax.legend(loc="upper right", frameon=True, facecolor="#ffffff", edgecolor="#cbd5e1", labelcolor="#0f172a", fontsize=7.5)
 
         plt.tight_layout()
         buf = io.BytesIO()
@@ -300,7 +300,7 @@ def generate_pdf_report(analysis_record: Dict[str, Any]) -> bytes:
     if chart_buf:
         story.append(Spacer(1, 4))
         story.append(Image(chart_buf, width=7.1 * inch, height=2.25 * inch))
-        story.append(Paragraph("Figure 1: Normalized mouth movement activity (cyan) compared with audio RMS energy (purple). Shaded rose bands indicate potentially mismatched intervals.", small_style))
+        story.append(Paragraph("Figure 1: Normalized mouth movement activity (teal) compared with audio RMS energy (slate). Shaded red bands indicate potentially mismatched intervals.", small_style))
 
     # 6. Spectrogram if available
     spec_path = audio.get("spectrogram_path")
@@ -309,32 +309,55 @@ def generate_pdf_report(analysis_record: Dict[str, Any]) -> bytes:
         story.append(Image(spec_path, width=7.1 * inch, height=2.2 * inch))
         story.append(Paragraph("Figure 2: Audio log-magnitude spectrogram generated via Librosa STFT.", small_style))
 
-    # 7. Suspicious / Analyzed Segment Timestamps
-    story.append(Paragraph("4. Timeline & Suspicious Segment Breakdown", h2_style))
-    segments = lipsync.get("segments") or []
-    if segments:
-        seg_rows = [["Time Interval", "Status", "Avg Corr (r)", "Interpretation"]]
-        for seg in segments[:20]:
-            seg_rows.append([
-                seg.get("range_label", ""),
-                seg.get("status", "").replace("_", " ").upper(),
-                f"{seg.get('avg_correlation', 0.0):.2f}",
-                seg.get("label", ""),
-            ])
-        seg_tbl = Table(seg_rows, colWidths=[1.2 * inch, 1.3 * inch, 0.9 * inch, 3.9 * inch])
-        seg_tbl.setStyle(TableStyle([
-            ("BACKGROUND", (0, 0), (-1, 0), NAVY_CARD),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, -1), 7.8),
+    # 7. Suspicious / Analyzed Segment Timestamps (or Live Speech Transcript)
+    transcript = result.get("transcript_entries") or []
+    if analysis_record.get("analysis_type") == "live" and transcript:
+        story.append(Paragraph("4. Live Speech Transcript & Token Summary", h2_style))
+        style_stats = result.get("style_stats") or {}
+        tok_rows = [[
+            f"Words: {style_stats.get('wordCount', 0)}",
+            f"Est. Tokens: {style_stats.get('estimatedTokens', 0)}",
+            f"Sentences: {style_stats.get('sentenceCount', 0)}",
+            f"WPM: {style_stats.get('wpm') or 'N/A'}",
+        ]]
+        tok_tbl = Table(tok_rows, colWidths=[1.8 * inch, 1.9 * inch, 1.8 * inch, 1.8 * inch])
+        tok_tbl.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f1f0ec")),
             ("GRID", (0, 0), (-1, -1), 0.4, SLATE_BORDER),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
-            ("PADDING", (0, 0), (-1, -1), 4.5),
-            ("ALIGN", (2, 1), (2, -1), "CENTER"),
+            ("FONTSIZE", (0, 0), (-1, -1), 8.2),
+            ("ALIGN", (0, 0), (-1, -1), "CENTER"),
+            ("PADDING", (0, 0), (-1, -1), 5),
         ]))
-        story.append(seg_tbl)
+        story.append(tok_tbl)
+        story.append(Spacer(1, 5))
+        for entry in transcript[:40]:
+            story.append(Paragraph(f"<font color='#78746a'>[{entry.get('time', '')}]</font> {entry.get('text', '')}", body_style))
     else:
-        story.append(Paragraph("No lip-sync timeline segments available for this analysis.", body_style))
+        story.append(Paragraph("4. Timeline & Suspicious Segment Breakdown", h2_style))
+        segments = lipsync.get("segments") or []
+        if segments:
+            seg_rows = [["Time Interval", "Status", "Avg Corr (r)", "Interpretation"]]
+            for seg in segments[:20]:
+                seg_rows.append([
+                    seg.get("range_label", ""),
+                    seg.get("status", "").replace("_", " ").upper(),
+                    f"{seg.get('avg_correlation', 0.0):.2f}",
+                    seg.get("label", ""),
+                ])
+            seg_tbl = Table(seg_rows, colWidths=[1.2 * inch, 1.3 * inch, 0.9 * inch, 3.9 * inch])
+            seg_tbl.setStyle(TableStyle([
+                ("BACKGROUND", (0, 0), (-1, 0), NAVY_CARD),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+                ("FONTSIZE", (0, 0), (-1, -1), 7.8),
+                ("GRID", (0, 0), (-1, -1), 0.4, SLATE_BORDER),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f8fafc")]),
+                ("PADDING", (0, 0), (-1, -1), 4.5),
+                ("ALIGN", (2, 1), (2, -1), "CENTER"),
+            ]))
+            story.append(seg_tbl)
+        else:
+            story.append(Paragraph("No lip-sync timeline segments available for this analysis.", body_style))
 
     # 8. Annotated Keyframe Screenshots
     keyframes = [kf for kf in (visual.get("keyframes") or []) if kf.get("image_path") and os.path.isfile(kf["image_path"])]

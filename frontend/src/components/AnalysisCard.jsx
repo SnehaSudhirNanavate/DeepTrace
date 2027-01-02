@@ -12,9 +12,9 @@ export default function AnalysisCard({
   className = '',
 }) {
   const accentMap = {
-    cyan: 'text-brass-400 bg-navy-950 border-[#35342d]',
-    blue: 'text-brass-300 bg-navy-950 border-[#35342d]',
-    purple: 'text-bone-200 bg-navy-950 border-[#35342d]',
+    cyan: 'text-brass-400 bg-navy-950 border-slate-200',
+    blue: 'text-brass-300 bg-navy-950 border-slate-200',
+    purple: 'text-bone-200 bg-navy-950 border-slate-200',
     emerald: 'text-sage-400 bg-navy-950 border-sage-500/25',
     rose: 'text-rust-400 bg-navy-950 border-rust-500/25',
     amber: 'text-amber-400 bg-navy-950 border-amber-500/25',
@@ -28,7 +28,7 @@ export default function AnalysisCard({
         <div className="min-w-0">
           <p className="text-[11px] font-mono uppercase tracking-wider text-bone-300">{title}</p>
           {value !== undefined && (
-            <div className={`mt-2 text-2xl sm:text-[28px] font-display font-semibold tracking-tight ${score !== undefined ? getScoreColor(score) : 'text-white'}`}>
+            <div className={`mt-2 text-2xl sm:text-[28px] font-display font-semibold tracking-tight ${score !== undefined ? getScoreColor(score) : 'text-slate-900'}`}>
               {value}
             </div>
           )}
@@ -43,7 +43,7 @@ export default function AnalysisCard({
 
       {score !== undefined && (
         <div className="mt-4">
-          <div className="h-1.5 w-full rounded-full bg-[#24231e] overflow-hidden">
+          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
             <div
               className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${getScoreBarColor(score)}`}
               style={{ width: score === null ? '0%' : `${Math.max(4, Math.min(100, score))}%` }}

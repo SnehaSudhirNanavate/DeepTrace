@@ -89,20 +89,20 @@ export default function WebcamView({ webcam }) {
     const v = liveScreening?.verdict || 'INCONCLUSIVE'
     if (v === 'LIKELY AUTHENTIC') {
       return {
-        cls: 'border-sage-400/40 bg-sage-500/10 text-sage-300',
+        cls: 'border-emerald-300 bg-emerald-50 text-sage-300',
         Icon: ShieldCheck,
         text: 'LIKELY AUTHENTIC',
       }
     }
     if (v.includes('SUSPICIOUS')) {
       return {
-        cls: 'border-rust-400/40 bg-rust-500/10 text-rust-300',
+        cls: 'border-red-300 bg-red-50 text-rust-300',
         Icon: ShieldAlert,
         text: 'SUSPICIOUS / POTENTIAL ANOMALY',
       }
     }
     return {
-      cls: 'border-brass-400/35 bg-brass-500/10 text-brass-300',
+      cls: 'border-teal-300 bg-teal-50 text-brass-300',
       Icon: AlertCircle,
       text: 'INCONCLUSIVE',
     }
@@ -112,10 +112,10 @@ export default function WebcamView({ webcam }) {
   const BadgeIcon = badge.Icon
 
   const tokenRoleStyle = (role) => {
-    if (role === 'filler') return 'border-sage-400/35 bg-sage-500/10 text-sage-300'
-    if (role === 'formal') return 'border-rust-400/40 bg-rust-500/10 text-rust-300'
-    if (role === 'number') return 'border-brass-400/35 bg-brass-500/10 text-brass-300'
-    return 'border-[#35342d] bg-navy-950 text-bone-100'
+    if (role === 'filler') return 'border-emerald-300 bg-emerald-50 text-sage-300'
+    if (role === 'formal') return 'border-red-300 bg-red-50 text-rust-300'
+    if (role === 'number') return 'border-teal-300 bg-teal-50 text-brass-300'
+    return 'border-slate-200 bg-navy-950 text-bone-100'
   }
 
   return (
@@ -171,18 +171,18 @@ export default function WebcamView({ webcam }) {
               <h3 className="font-display font-semibold text-bone-100">Live Camera & Landmark Feed</h3>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-mono">
-              <span className={`cyber-badge ${cameraStatus === 'active' ? 'border-sage-400/35 bg-sage-500/10 text-sage-300' : 'border-[#403e36] bg-[#24231e] text-bone-300'}`}>
+              <span className={`cyber-badge ${cameraStatus === 'active' ? 'border-emerald-300 bg-emerald-50 text-sage-300' : 'border-slate-300 bg-slate-100 text-bone-300'}`}>
                 {cameraStatus === 'active' ? <Camera className="w-3 h-3" /> : <CameraOff className="w-3 h-3" />}
                 CAM: {cameraStatus.toUpperCase()}
               </span>
-              <span className={`cyber-badge ${micStatus === 'active' ? 'border-sage-400/35 bg-sage-500/10 text-sage-300' : 'border-[#403e36] bg-[#24231e] text-bone-300'}`}>
+              <span className={`cyber-badge ${micStatus === 'active' ? 'border-emerald-300 bg-emerald-50 text-sage-300' : 'border-slate-300 bg-slate-100 text-bone-300'}`}>
                 {micStatus === 'active' ? <Mic className="w-3 h-3" /> : <MicOff className="w-3 h-3" />}
                 MIC: {micStatus.toUpperCase()}
               </span>
             </div>
           </div>
 
-          <div className="relative rounded-xl overflow-hidden bg-navy-950 border border-[#35342d] aspect-video flex items-center justify-center">
+          <div className="relative rounded-xl overflow-hidden bg-navy-950 border border-slate-200 aspect-video flex items-center justify-center">
             <video
               ref={videoRef}
               autoPlay
@@ -195,8 +195,8 @@ export default function WebcamView({ webcam }) {
               className="absolute inset-0 w-full h-full pointer-events-none"
             />
             {!isRunning && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-navy-950/90">
-                <div className="w-14 h-14 rounded-xl bg-navy-850 border border-[#35342d] flex items-center justify-center mb-4">
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-slate-50">
+                <div className="w-14 h-14 rounded-xl bg-navy-850 border border-slate-200 flex items-center justify-center mb-4">
                   <ScanFace className="w-7 h-7 text-brass-400" strokeWidth={1.75} />
                 </div>
                 <p className="font-display font-semibold text-bone-100 text-base">Camera Standby</p>
@@ -206,7 +206,7 @@ export default function WebcamView({ webcam }) {
               </div>
             )}
             {isRunning && (
-              <div className="absolute top-3 left-3 flex items-center gap-2 bg-navy-950/85 backdrop-blur-md border border-rust-400/40 rounded-md px-2.5 py-1 text-[10px] font-mono text-rust-300">
+              <div className="absolute top-3 left-3 flex items-center gap-2 bg-white/95 backdrop-blur-md border border-red-300 rounded-md px-2.5 py-1 text-[10px] font-mono text-rust-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-rust-400 animate-pulse" />
                 LIVE
               </div>
@@ -226,7 +226,7 @@ export default function WebcamView({ webcam }) {
               ) : (
                 <button
                   onClick={stopDetection}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm bg-rust-500/90 hover:bg-rust-500 text-white border border-rust-400/40 transition"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-medium text-sm bg-red-600 hover:bg-red-700 text-white border border-red-300 transition"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                   STOP DETECTION
@@ -236,7 +236,7 @@ export default function WebcamView({ webcam }) {
           </div>
 
           {errorMessage && (
-            <div className="flex items-start gap-2.5 p-3.5 rounded-lg border border-rust-400/35 bg-rust-500/10 text-rust-300 text-xs">
+            <div className="flex items-start gap-2.5 p-3.5 rounded-lg border border-red-300 bg-red-50 text-rust-300 text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 text-rust-400 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
@@ -245,13 +245,13 @@ export default function WebcamView({ webcam }) {
 
         {/* Live Speech Transcript + Tokens Panel (beside webcam) */}
         <div className="xl:col-span-5 glass-panel p-5 flex flex-col min-h-[390px] max-h-[560px]">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#262520]">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
               <MessageSquareText className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
               <h3 className="font-display font-semibold text-bone-100 text-sm">Live Transcript & Tokens</h3>
             </div>
             <div className="flex items-center gap-1.5">
-              <div className="inline-flex rounded-md p-0.5 bg-navy-950 border border-[#313029] text-[10px] font-mono">
+              <div className="inline-flex rounded-md p-0.5 bg-navy-950 border border-slate-200 text-[10px] font-mono">
                 <button
                   type="button"
                   onClick={() => setTranscriptView('sentences')}
@@ -271,7 +271,7 @@ export default function WebcamView({ webcam }) {
                 type="button"
                 onClick={handleCopy}
                 disabled={!fullText}
-                className="p-1.5 rounded-md text-bone-300 hover:text-bone-100 hover:bg-navy-800 disabled:opacity-35 transition"
+                className="p-1.5 rounded-md text-bone-300 hover:text-bone-100 hover:bg-slate-100 disabled:opacity-35 transition"
                 title="Copy transcript"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-sage-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -280,7 +280,7 @@ export default function WebcamView({ webcam }) {
                 type="button"
                 onClick={clearTranscript}
                 disabled={!transcriptEntries.length && !interimTranscript}
-                className="p-1.5 rounded-md text-bone-300 hover:text-rust-300 hover:bg-rust-500/10 disabled:opacity-35 transition"
+                className="p-1.5 rounded-md text-bone-300 hover:text-rust-300 hover:bg-red-50 disabled:opacity-35 transition"
                 title="Clear transcript"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -289,7 +289,7 @@ export default function WebcamView({ webcam }) {
           </div>
 
           {/* Live Token / Word / Sentence Counters */}
-          <div className="grid grid-cols-4 gap-2 py-2.5 border-b border-[#262520] text-center">
+          <div className="grid grid-cols-4 gap-2 py-2.5 border-b border-slate-200 text-center">
             <div>
               <div className="text-[9px] font-mono uppercase text-bone-400">Words</div>
               <div className="text-xs font-mono font-semibold text-bone-100">{styleStats.wordCount}</div>
@@ -327,7 +327,7 @@ export default function WebcamView({ webcam }) {
                   </div>
                 ))}
                 {interimTranscript && (
-                  <div className="rounded-lg border border-dashed border-brass-400/35 bg-brass-500/5 p-3">
+                  <div className="rounded-lg border border-dashed border-teal-300 bg-teal-50/60 p-3">
                     <p className="text-[13px] italic text-bone-300">{interimTranscript}</p>
                   </div>
                 )}
@@ -360,12 +360,12 @@ export default function WebcamView({ webcam }) {
           </div>
 
           {transcriptError && (
-            <div className="mt-2.5 p-2 rounded-lg border border-rust-400/30 bg-rust-500/10 text-[11px] text-rust-300">
+            <div className="mt-2.5 p-2 rounded-lg border border-red-300 bg-red-50 text-[11px] text-rust-300">
               {transcriptError}
             </div>
           )}
 
-          <div className="mt-2.5 pt-2.5 border-t border-[#262520] flex items-center justify-between text-[10px] font-mono text-bone-400">
+          <div className="mt-2.5 pt-2.5 border-t border-slate-200 flex items-center justify-between text-[10px] font-mono text-bone-400">
             <span>Status: <strong className="text-bone-200">{transcriptStatus.toUpperCase()}</strong></span>
             <span>Web Speech API (en-US)</span>
           </div>
@@ -467,14 +467,14 @@ export default function WebcamView({ webcam }) {
         <div className="h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={timeline}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2d2c27" />
-              <XAxis dataKey="t" stroke="#78746a" fontSize={11} hide />
-              <YAxis stroke="#78746a" fontSize={11} domain={[0, 1]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="t" stroke="#64748b" fontSize={11} hide />
+              <YAxis stroke="#64748b" fontSize={11} domain={[0, 1]} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#181815', border: '1px solid rgba(200,155,82,0.3)', borderRadius: 10, fontSize: 12 }}
+                contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 12 }}
               />
-              <Line type="monotone" dataKey="mouth" stroke="#c89b52" dot={false} isAnimationActive={false} strokeWidth={2.0} name="Mouth Movement" />
-              <Line type="monotone" dataKey="audio" stroke="#a8a499" dot={false} isAnimationActive={false} strokeWidth={1.8} name="Audio Activity" />
+              <Line type="monotone" dataKey="mouth" stroke="#0f766e" dot={false} isAnimationActive={false} strokeWidth={2.0} name="Mouth Movement" />
+              <Line type="monotone" dataKey="audio" stroke="#64748b" dot={false} isAnimationActive={false} strokeWidth={1.8} name="Audio Activity" />
             </LineChart>
           </ResponsiveContainer>
         </div>

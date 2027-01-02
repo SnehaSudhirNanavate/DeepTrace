@@ -96,6 +96,28 @@ export async function deleteAnalysis(analysisId) {
   return parseResponse(res)
 }
 
+export async function getDemoFiles() {
+  const res = await fetch(`${API_BASE}/api/demo-files`)
+  return parseResponse(res)
+}
+
+export async function analyzeDemoFile(kind, filename) {
+  const res = await fetch(
+    `${API_BASE}/api/analyze-demo/${encodeURIComponent(kind)}/${encodeURIComponent(filename)}`,
+    { method: 'POST' }
+  )
+  return parseResponse(res)
+}
+
+export async function saveLiveSession(payload) {
+  const res = await fetch(`${API_BASE}/api/save-live-session`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  return parseResponse(res)
+}
+
 export async function downloadReportPdf(analysisId, filename = 'analysis') {
   const res = await fetch(`${API_BASE}/api/report/${encodeURIComponent(analysisId)}`)
   if (!res.ok) {

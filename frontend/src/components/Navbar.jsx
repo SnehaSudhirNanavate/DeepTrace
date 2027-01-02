@@ -8,13 +8,13 @@ export default function Navbar({ onToggleSidebar, backendStatus }) {
   const isLanding = location.pathname === '/'
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-[#2b2a25] bg-void/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 h-14 border-b border-slate-200 bg-white/95 backdrop-blur-md">
       <div className="h-full max-w-[1600px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {!isLanding && (
             <button
               onClick={onToggleSidebar}
-              className="lg:hidden p-1.5 rounded-lg text-bone-300 hover:text-white hover:bg-[#24231e] transition"
+              className="lg:hidden p-1.5 rounded-lg text-bone-300 hover:text-slate-900 hover:bg-slate-100 transition"
               aria-label="Toggle sidebar"
             >
               <Menu className="w-5 h-5" strokeWidth={1.75} />
@@ -38,10 +38,10 @@ export default function Navbar({ onToggleSidebar, backendStatus }) {
             <span
               className={`cyber-badge ${
                 backendStatus === 'online'
-                  ? 'border-sage-500/30 bg-sage-500/10 text-sage-300'
+                  ? 'border-sage-500/30 bg-emerald-50 text-sage-300'
                   : backendStatus === 'offline'
-                  ? 'border-rust-500/30 bg-rust-500/10 text-rust-300'
-                  : 'border-[#35342d] bg-[#24231e] text-bone-300'
+                  ? 'border-rust-500/30 bg-red-50 text-rust-300'
+                  : 'border-slate-200 bg-slate-100 text-bone-300'
               }`}
             >
               <span

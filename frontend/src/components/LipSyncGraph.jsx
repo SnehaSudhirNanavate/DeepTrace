@@ -34,10 +34,10 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
   const lagCurve = lipsync.lag_curve || []
 
   const statusBadge = (status) => {
-    if (status === 'consistent') return 'border-sage-400/35 bg-sage-500/10 text-sage-300'
-    if (status === 'suspicious') return 'border-rust-400/40 bg-rust-500/15 text-rust-300'
-    if (status === 'minor_variance') return 'border-amber-400/35 bg-amber-500/10 text-amber-300'
-    return 'border-[#403e36] bg-[#2a2923]/60 text-bone-200'
+    if (status === 'consistent') return 'border-emerald-300 bg-emerald-50 text-sage-300'
+    if (status === 'suspicious') return 'border-red-300 bg-red-50 text-rust-300'
+    if (status === 'minor_variance') return 'border-amber-300 bg-amber-50 text-amber-800'
+    return 'border-slate-300 bg-slate-100 text-bone-200'
   }
 
   return (
@@ -78,14 +78,14 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
       <div className="glass-panel p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
-            <h4 className="font-display font-semibold text-white text-sm">
+            <h4 className="font-display font-semibold text-slate-900 text-sm">
               Mouth Movement vs. Audio Energy Timeline
             </h4>
             <p className="text-xs text-bone-300">
               Normalized MediaPipe MAR activity (cyan) compared with Librosa RMS speech energy (purple). Rose bands mark possible mismatches.
             </p>
           </div>
-          <span className="cyber-badge border-brass-400/25 bg-brass-500/10 text-brass-300">
+          <span className="cyber-badge border-teal-200 bg-teal-50 text-brass-300">
             {lipsync.syncnet_available ? 'SyncNet Active' : 'Correlation Mode'}
           </span>
         </div>
@@ -93,11 +93,11 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={timeline}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2d2c27" />
-              <XAxis dataKey="t" stroke="#78746a" fontSize={11} tickFormatter={(v) => `${v}s`} />
-              <YAxis stroke="#78746a" fontSize={11} domain={[0, 1]} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="t" stroke="#64748b" fontSize={11} tickFormatter={(v) => `${v}s`} />
+              <YAxis stroke="#64748b" fontSize={11} domain={[0, 1]} />
               <Tooltip
-                contentStyle={{ backgroundColor: '#181815', border: '1px solid rgba(200,155,82,0.35)', borderRadius: 10, fontSize: 12 }}
+                contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 12 }}
                 labelFormatter={(v) => `Time: ${v}s`}
               />
               {suspicious.map((seg, i) => (
@@ -105,14 +105,14 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
                   key={i}
                   x1={seg.start}
                   x2={seg.end}
-                  fill="#c45f55"
+                  fill="#dc2626"
                   fillOpacity={0.18}
                   stroke="#c45f55"
                   strokeOpacity={0.35}
                 />
               ))}
-              <Line type="monotone" dataKey="mouth" stroke="#c89b52" dot={false} strokeWidth={2.0} name="Mouth Movement (MAR)" />
-              <Line type="monotone" dataKey="audio" stroke="#a8a499" dot={false} strokeWidth={1.8} name="Audio Energy (RMS)" />
+              <Line type="monotone" dataKey="mouth" stroke="#0f766e" dot={false} strokeWidth={2.0} name="Mouth Movement (MAR)" />
+              <Line type="monotone" dataKey="audio" stroke="#64748b" dot={false} strokeWidth={1.8} name="Audio Energy (RMS)" />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -121,7 +121,7 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
       {/* Cross-correlation lag curve */}
       {lagCurve.length > 0 && (
         <div className="glass-panel p-5">
-          <h4 className="font-display font-semibold text-white text-sm mb-1">
+          <h4 className="font-display font-semibold text-slate-900 text-sm mb-1">
             Audio-Video Cross-Correlation Across Time Lags (±1.0s)
           </h4>
           <p className="text-xs text-bone-300 mb-3">
@@ -130,11 +130,11 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={lagCurve}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#2d2c27" />
-                <XAxis dataKey="lag_sec" stroke="#78746a" fontSize={11} tickFormatter={(v) => `${v}s`} />
-                <YAxis stroke="#78746a" fontSize={11} domain={[-1, 1]} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="lag_sec" stroke="#64748b" fontSize={11} tickFormatter={(v) => `${v}s`} />
+                <YAxis stroke="#64748b" fontSize={11} domain={[-1, 1]} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#181815', border: '1px solid rgba(200,155,82,0.35)', borderRadius: 10, fontSize: 12 }}
+                  contentStyle={{ backgroundColor: '#ffffff', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: 12 }}
                   labelFormatter={(v) => `Lag: ${v}s`}
                 />
                 <Bar dataKey="correlation" name="Pearson r" radius={[3, 3, 0, 0]}>
@@ -143,10 +143,10 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
                       key={idx}
                       fill={
                         Math.abs(entry.lag_sec - lipsync.best_lag_seconds) < 0.01
-                          ? '#c89b52'
+                          ? '#0f766e'
                           : entry.correlation > 0
-                          ? '#a8a499'
-                          : '#c45f55'
+                          ? '#64748b'
+                          : '#dc2626'
                       }
                     />
                   ))}
@@ -162,7 +162,7 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-brass-400" />
-            <h4 className="font-display font-semibold text-white text-sm">
+            <h4 className="font-display font-semibold text-slate-900 text-sm">
               Synchronization Segment Timeline
             </h4>
           </div>
@@ -201,10 +201,10 @@ export default function LipSyncGraph({ lipsync, onSeek }) {
           ))}
         </div>
 
-        <div className="pt-3 border-t border-[#262520] space-y-2">
+        <div className="pt-3 border-t border-slate-200 space-y-2">
           <p className="text-xs text-bone-200 leading-relaxed">{lipsync.explanation}</p>
-          <div className="flex items-start gap-2 text-xs text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-xl p-3">
-            <Info className="w-4 h-4 shrink-0 text-amber-300 mt-0.5" />
+          <div className="flex items-start gap-2 text-xs text-amber-900 bg-amber-50 border border-amber-300 rounded-xl p-3">
+            <Info className="w-4 h-4 shrink-0 text-amber-800 mt-0.5" />
             <span>{lipsync.limitation}</span>
           </div>
           {lipsync.syncnet_note && (

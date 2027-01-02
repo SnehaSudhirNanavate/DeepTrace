@@ -52,7 +52,7 @@ export default function ResultCard({ result, onSeekVideo }) {
                 ID: {result.id?.slice(0, 8)} • {formatDateTime(result.created_at)}
               </span>
             </div>
-            <h3 className="text-xl sm:text-2xl font-display font-bold text-white">
+            <h3 className="text-xl sm:text-2xl font-display font-semibold text-slate-900">
               {result.filename}
             </h3>
             <p className="text-sm text-bone-200 max-w-3xl leading-relaxed">
@@ -65,7 +65,7 @@ export default function ResultCard({ result, onSeekVideo }) {
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[#262520] flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono text-bone-300">
+        <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap gap-x-6 gap-y-1 text-xs font-mono text-bone-300">
           <span>Duration: <strong className="text-bone-100">{formatDuration(meta.duration)}</strong></span>
           <span>Resolution: <strong className="text-bone-100">{meta.resolution || 'N/A'}</strong></span>
           <span>FPS: <strong className="text-bone-100">{meta.fps || 'N/A'}</strong></span>
@@ -126,8 +126,8 @@ export default function ResultCard({ result, onSeekVideo }) {
             onClick={() => setActiveTab(id)}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition ${
               activeTab === id
-                ? 'bg-brass-500/20 text-brass-300 border border-brass-400/40 shadow-glow-cyan'
-                : 'text-bone-300 hover:text-white hover:bg-navy-850 border border-transparent'
+                ? 'bg-teal-50 text-brass-300 border border-brass-400/40 shadow-glow-cyan'
+                : 'text-bone-300 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -171,10 +171,10 @@ export default function ResultCard({ result, onSeekVideo }) {
 
           <div className="glass-panel p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-display font-semibold text-white text-sm">
+              <h4 className="font-display font-semibold text-slate-900 text-sm">
                 Facial Landmark & Mouth Movement Summary
               </h4>
-              <span className="cyber-badge border-brass-400/25 bg-navy-950 text-brass-300">
+              <span className="cyber-badge border-teal-200 bg-navy-950 text-brass-300">
                 {face.method || 'N/A'}
               </span>
             </div>
@@ -192,12 +192,12 @@ export default function ResultCard({ result, onSeekVideo }) {
                 </div>
               </div>
             </div>
-            <p className="text-xs text-amber-200/85 pt-1">{face.limitation}</p>
+            <p className="text-xs text-amber-800 pt-1">{face.limitation}</p>
           </div>
 
           {visual.keyframes?.length > 0 && (
             <div className="glass-panel p-5">
-              <h4 className="font-display font-semibold text-white text-sm mb-3">
+              <h4 className="font-display font-semibold text-slate-900 text-sm mb-3">
                 Annotated Facial Landmark Keyframes
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -206,7 +206,7 @@ export default function ResultCard({ result, onSeekVideo }) {
                     key={i}
                     type="button"
                     onClick={() => onSeekVideo?.(kf.timestamp)}
-                    className="group text-left rounded-xl overflow-hidden border border-brass-400/20 bg-navy-950 hover:border-brass-400/60 transition"
+                    className="group text-left rounded-xl overflow-hidden border border-slate-200 bg-navy-950 hover:border-brass-400/60 transition"
                   >
                     <img
                       src={`data:image/jpeg;base64,${kf.image_base64}`}
@@ -228,7 +228,7 @@ export default function ResultCard({ result, onSeekVideo }) {
       {activeTab === 'visual' && (
         <div className="space-y-5">
           <div className="glass-panel p-5 space-y-3">
-            <h4 className="font-display font-semibold text-white text-sm">Visual Consistency Assessment</h4>
+            <h4 className="font-display font-semibold text-slate-900 text-sm">Visual Consistency Assessment</h4>
             <p className="text-sm text-bone-200 leading-relaxed">{visual.summary}</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
               <div className="glass-subtle p-3">
@@ -252,23 +252,23 @@ export default function ResultCard({ result, onSeekVideo }) {
             {visual.anomalies?.length > 0 && (
               <div className="space-y-2 pt-2">
                 {visual.anomalies.map((a, idx) => (
-                  <div key={idx} className="glass-subtle p-3 border-amber-400/20 flex items-start gap-2.5 text-xs text-bone-200">
-                    <AlertTriangle className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
+                  <div key={idx} className="glass-subtle p-3 border-amber-200 flex items-start gap-2.5 text-xs text-bone-200">
+                    <AlertTriangle className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />
                     <span>{a.description}</span>
                   </div>
                 ))}
               </div>
             )}
 
-            <p className="text-xs text-bone-300 pt-2 border-t border-[#262520]">{visual.limitation}</p>
+            <p className="text-xs text-bone-300 pt-2 border-t border-slate-200">{visual.limitation}</p>
           </div>
 
           {visual.keyframes?.length > 0 && (
             <div className="glass-panel p-5">
-              <h4 className="font-display font-semibold text-white text-sm mb-3">Selected Video Frames</h4>
+              <h4 className="font-display font-semibold text-slate-900 text-sm mb-3">Selected Video Frames</h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {visual.keyframes.map((kf, i) => (
-                  <div key={i} className="rounded-xl overflow-hidden border border-[#35342d] bg-navy-950">
+                  <div key={i} className="rounded-xl overflow-hidden border border-slate-200 bg-navy-950">
                     <img
                       src={`data:image/jpeg;base64,${kf.image_base64}`}
                       alt={`Visual frame ${kf.timestamp}s`}
@@ -287,7 +287,7 @@ export default function ResultCard({ result, onSeekVideo }) {
       )}
 
       {/* Disclaimer Footer */}
-      <div className="glass-subtle p-4 border-rust-400/25 text-xs text-bone-200 flex items-start gap-2.5">
+      <div className="glass-subtle p-4 border-red-200 text-xs text-bone-200 flex items-start gap-2.5">
         <ShieldAlert className="w-4 h-4 text-rust-300 shrink-0 mt-0.5" />
         <span>
           <strong className="text-rust-300">Forensic Screening Disclaimer:</strong>{' '}

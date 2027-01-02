@@ -33,23 +33,23 @@ def _render_spectrogram(
         S_db = librosa.amplitude_to_db(np.abs(S), ref=np.max)
 
         fig, ax = plt.subplots(figsize=(8.2, 2.8), dpi=130)
-        fig.patch.set_facecolor("#131311")
-        ax.set_facecolor("#131311")
+        fig.patch.set_facecolor("#ffffff")
+        ax.set_facecolor("#f8fafc")
 
         times = librosa.times_like(S_db, sr=sr, hop_length=hop_length)
         freqs = librosa.fft_frequencies(sr=sr, n_fft=n_fft)
-        mesh = ax.pcolormesh(times, freqs, S_db, shading="auto", cmap="cividis", vmin=-80, vmax=0)
-        ax.set_ylabel("Frequency (Hz)", color="#a8a499", fontsize=8)
-        ax.set_xlabel("Time (s)", color="#a8a499", fontsize=8)
-        ax.set_title("Log-Magnitude Spectrogram", color="#c89b52", fontsize=9.5, fontweight="bold", pad=8)
-        ax.tick_params(colors="#78746a", labelsize=7.5)
+        mesh = ax.pcolormesh(times, freqs, S_db, shading="auto", cmap="viridis", vmin=-80, vmax=0)
+        ax.set_ylabel("Frequency (Hz)", color="#475569", fontsize=8)
+        ax.set_xlabel("Time (s)", color="#475569", fontsize=8)
+        ax.set_title("Log-Magnitude Spectrogram", color="#0f172a", fontsize=9.5, fontweight="bold", pad=8)
+        ax.tick_params(colors="#64748b", labelsize=7.5)
         for spine in ax.spines.values():
-            spine.set_color("#2d2c27")
+            spine.set_color("#cbd5e1")
         ax.set_ylim(0, min(8000, sr / 2))
 
         cbar = fig.colorbar(mesh, ax=ax, format="%+2.0f dB", pad=0.02)
-        cbar.ax.tick_params(colors="#78746a", labelsize=7)
-        cbar.outline.set_edgecolor("#2d2c27")
+        cbar.ax.tick_params(colors="#64748b", labelsize=7)
+        cbar.outline.set_edgecolor("#cbd5e1")
 
         plt.tight_layout()
         buf = io.BytesIO()
@@ -114,7 +114,7 @@ def analyze_audio(
             "available": False,
             "reason": f"Librosa failed to load audio: {exc}",
             "score": None,
-        }
+        } 
 
     if y.size == 0 or len(y) < 512:
         return {
@@ -192,6 +192,24 @@ def analyze_audio(
     mean_zcr = float(np.mean(zcr))
     mean_flatness = float(np.mean(spectral_flatness))
     std_centroid = float(np.std(spectral_centroid))
+
+    # Deeper acoustic forensic descriptors (MFCC variance, spectral flux, F0 pitch stability)
+    mfcc = librosa.feature.mfcc(y=y, sr=sr, n_mfcc=13, n_fft=frame_length, hop_length=hop_length)
+    mfcc_std_mean = float(np.mean(np.std(mfcc[1:], axis=1))) if mfcc.shape[0] > 1 else 0.0
+    S_mag = np.abs(librosa.stft(y, n_fft=frame_length, hop_length=hop_length))
+    flux = np.sqrt(np.mean(np.square(np.diff(S_mag, axis=1, prepend=S_mag[:, :1])), axis=0))
+    mean_flux = float(np.mean(flux))
+    f0_mean_hz = None
+    f0_std_hz = None
+    try:
+        active_audio = y if len(y) <= sr * 30 else y[:sr * 30]
+        f0 = librosa.yin(active_audio, fmin=65, fmax=400, sr=sr, frame_length=frame_length, hop_length=hop_length)
+        valid_f0 = f0[(np.isfinite(f0)) & (f0 > 68) & (f0 < 395)]
+        if valid_f0.size >= 10:
+            f0_mean_hz = round(float(np.mean(valid_f0)), 1)
+            f0_std_hz = round(float(np.std(valid_f0)), 1)
+    except Exception:
+        pass
 
     # Build anomalies list transparently
     anomalies: List[Dict[str, Any]] = []
@@ -306,6 +324,10 @@ def analyze_audio(
             "spectral_centroid_std_hz": round(std_centroid, 1),
             "spectral_rolloff_mean_hz": round(mean_rolloff, 1),
             "spectral_flatness_mean": round(mean_flatness, 4),
+            "spectral_flux_mean": round(mean_flux, 4),
+            "mfcc_std_mean": round(mfcc_std_mean, 2),
+            "pitch_f0_mean_hz": f0_mean_hz,
+            "pitch_f0_std_hz": f0_std_hz,
             "zero_crossing_rate_mean": round(mean_zcr, 4),
             "clipping_ratio": round(clipping_ratio, 5),
             "abrupt_transitions_count": len(abrupt_transitions),

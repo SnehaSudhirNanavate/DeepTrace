@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ExternalLink, Loader2, Search, Trash2 } from 'lucide-react'
+import { ExternalLink, Eye, Loader2, Search, Trash2 } from 'lucide-react'
+import CasePreviewModal from '../components/CasePreviewModal'
 import ReportButton from '../components/ReportButton'
 import { deleteAnalysis, getHistory } from '../services/api'
 import { formatDateTime, formatScore, getClassificationMeta } from '../utils/helpers'
@@ -12,6 +13,7 @@ export default function History() {
   const [error, setError] = useState('')
   const [query, setQuery] = useState('')
   const [deletingId, setDeletingId] = useState(null)
+  const [previewId, setPreviewId] = useState(null)
 
   const load = () => {
     setLoading(true)
@@ -53,7 +55,7 @@ export default function History() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-white">Detection History</h1>
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-slate-900">Detection History</h1>
           <p className="text-sm text-bone-300 mt-1">
             Browse, inspect, export PDF reports, or remove previous SQLite analysis records.
           </p>
@@ -66,13 +68,13 @@ export default function History() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search filename or result..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-navy-900 border border-brass-400/20 text-sm text-white placeholder-bone-400 focus:outline-none focus:border-brass-400/60"
+            className="w-full pl-9 pr-3 py-2 rounded-xl bg-navy-900 border border-slate-200 text-sm text-slate-900 placeholder-bone-400 focus:outline-none focus:border-brass-400/60"
           />
         </div>
       </div>
 
       {error && (
-        <div className="glass-subtle p-4 border-rust-400/30 text-rust-300 text-xs">{error}</div>
+        <div className="glass-subtle p-4 border-red-300 text-rust-300 text-xs">{error}</div>
       )}
 
       <div className="glass-panel p-5">
@@ -91,7 +93,7 @@ export default function History() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#262520] text-[11px] font-mono uppercase text-bone-300">
+                <tr className="border-b border-slate-200 text-[11px] font-mono uppercase text-bone-300">
                   <th className="py-3 pr-4">Video / Audio Filename</th>
                   <th className="py-3 pr-4">Analysis Date</th>
                   <th className="py-3 pr-4">Overall Result</th>
@@ -100,16 +102,16 @@ export default function History() {
                   <th className="py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#262520]">
+              <tbody className="divide-y divide-slate-200">
                 {filtered.map((row) => {
                   const cls = getClassificationMeta(row.overall_classification)
                   return (
                     <tr
                       key={row.id}
-                      onClick={() => navigate(`/analyze?id=${row.id}`)}
-                      className="cursor-pointer hover:bg-navy-850/60 transition"
+                      onClick={() => setPreviewId(row.id)}
+                      className="cursor-pointer hover:bg-slate-50 transition"
                     >
-                      <td className="py-3.5 pr-4 font-medium text-white max-w-[230px] truncate" title={row.filename}>
+                      <td className="py-3.5 pr-4 font-medium text-slate-900 max-w-[230px] truncate" title={row.filename}>
                         {row.filename}
                       </td>
                       <td className="py-3.5 pr-4 text-xs text-bone-300 whitespace-nowrap">
@@ -129,13 +131,24 @@ export default function History() {
                       <td className="py-3.5 text-right">
                         <div className="inline-flex items-center gap-2">
                           <button
-                            onClick={(e) => { e.stopPropagation(); navigate(`/analyze?id=${row.id}`) }}
+                            type="button"
+                            onClick={(e) => { e.stopPropagation(); setPreviewId(row.id) }}
                             className="btn-ghost text-xs py-1.5 px-2.5"
-                            title="Open result"
+                            title="Quick inspect in modal"
                           >
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            Open
+                            <Eye className="w-3.5 h-3.5" />
+                            Inspect
                           </button>
+                          {row.analysis_type !== 'live' && (
+                            <button
+                              onClick={(e) => { e.stopPropagation(); navigate(`/analyze?id=${row.id}`) }}
+                              className="btn-ghost text-xs py-1.5 px-2.5"
+                              title="Open full result"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              Open
+                            </button>
+                          )}
                           <ReportButton
                             analysisId={row.id}
                             filename={row.filename}
@@ -145,7 +158,7 @@ export default function History() {
                           <button
                             onClick={(e) => handleDelete(e, row.id)}
                             disabled={deletingId === row.id}
-                            className="p-2 rounded-lg text-rust-400 hover:bg-rust-500/15 transition"
+                            className="p-2 rounded-lg text-rust-400 hover:bg-red-50 transition"
                             title="Delete record"
                           >
                             {deletingId === row.id ? (
@@ -164,6 +177,8 @@ export default function History() {
           </div>
         )}
       </div>
+
+      <CasePreviewModal analysisId={previewId} onClose={() => setPreviewId(null)} />
     </div>
   )
 }

@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AudioLines, FileVideo, Loader2, RefreshCw, Upload } from 'lucide-react'
+import { AudioLines, FileVideo, FolderOpen, Loader2, Play, RefreshCw, Upload } from 'lucide-react'
 import AudioWaveform from '../components/AudioWaveform'
+import Modal from '../components/Modal'
 import ReportButton from '../components/ReportButton'
 import ResultCard from '../components/ResultCard'
 import VideoUploader from '../components/VideoUploader'
-import { analyzeAudio, analyzeVideo, getAnalysisById } from '../services/api'
+import { analyzeAudio, analyzeDemoFile, analyzeVideo, getAnalysisById, getDemoFiles } from '../services/api'
+import { formatBytes } from '../utils/helpers'
 
 export default function VideoAnalysis() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -24,6 +26,43 @@ export default function VideoAnalysis() {
 
   // Standalone audio state
   const [audioFile, setAudioFile] = useState(null)
+
+  // Demo sample library modal state
+  const [demoModalOpen, setDemoModalOpen] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(false)
+  const [demoFiles, setDemoFiles] = useState({ videos: [], audios: [] })
+  const [demoError, setDemoError] = useState('')
+  const [runningDemoName, setRunningDemoName] = useState('')
+
+  const openDemoPicker = async () => {
+    setDemoModalOpen(true)
+    setDemoError('')
+    setDemoLoading(true)
+    try {
+      const res = await getDemoFiles()
+      setDemoFiles(res)
+    } catch (err) {
+      setDemoError(err.message || 'Could not load built-in demo files.')
+    } finally {
+      setDemoLoading(false)
+    }
+  }
+
+  const handleRunDemo = async (kind, name) => {
+    setRunningDemoName(name)
+    setDemoError('')
+    setError('')
+    try {
+      const res = await analyzeDemoFile(kind, name)
+      setDemoModalOpen(false)
+      setMode(kind)
+      setResult(res)
+    } catch (err) {
+      setDemoError(err.message || 'Demo analysis failed.')
+    } finally {
+      setRunningDemoName('')
+    }
+  }
 
   useEffect(() => {
     if (!historyId) return
@@ -114,7 +153,7 @@ export default function VideoAnalysis() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-white">
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-slate-900">
             {mode === 'video' ? 'Multimodal Video Analysis' : 'Audio Signal Analysis'}
           </h1>
           <p className="text-sm text-bone-300 mt-1">
@@ -124,11 +163,18 @@ export default function VideoAnalysis() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl p-1 bg-navy-900 border border-brass-400/20">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {!historyId && (
+            <button type="button" onClick={openDemoPicker} className="btn-secondary py-2 px-3.5 text-xs">
+              <FolderOpen className="w-4 h-4 text-brass-400" strokeWidth={1.75} />
+              Load Demo Clip
+            </button>
+          )}
+          <div className="inline-flex rounded-xl p-1 bg-navy-900 border border-slate-200">
           <button
             onClick={() => { setMode('video'); setResult(null); setError('') }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
-              mode === 'video' ? 'bg-brass-500/20 text-brass-300 border border-brass-400/35' : 'text-bone-300 hover:text-white'
+              mode === 'video' ? 'bg-teal-50 text-brass-300 border border-teal-300' : 'text-bone-300 hover:text-slate-900'
             }`}
           >
             <FileVideo className="w-4 h-4" />
@@ -137,14 +183,107 @@ export default function VideoAnalysis() {
           <button
             onClick={() => { setMode('audio'); setResult(null); setError('') }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition ${
-              mode === 'audio' ? 'bg-bone-400/20 text-bone-100 border border-bone-300/35' : 'text-bone-300 hover:text-white'
+              mode === 'audio' ? 'bg-bone-400/20 text-bone-100 border border-bone-300/35' : 'text-bone-300 hover:text-slate-900'
             }`}
           >
             <AudioLines className="w-4 h-4" />
             Audio Only
           </button>
         </div>
+        </div>
       </div>
+
+      {/* Demo Sample Library Modal */}
+      <Modal
+        open={demoModalOpen}
+        onClose={() => { if (!runningDemoName) setDemoModalOpen(false) }}
+        title="Load Built-In Demo Media"
+        subtitle="Run any verified sample video or audio clip straight through the live backend pipeline."
+        maxWidth="max-w-2xl"
+        footer={
+          <button
+            type="button"
+            disabled={!!runningDemoName}
+            onClick={() => setDemoModalOpen(false)}
+            className="btn-secondary py-2 px-4 text-xs"
+          >
+            Close
+          </button>
+        }
+      >
+        {demoLoading ? (
+          <div className="py-10 flex items-center justify-center gap-2 text-sm text-bone-300">
+            <Loader2 className="w-4 h-4 animate-spin text-brass-400" />
+            Scanning demo_videos/ and demo_audios/...
+          </div>
+        ) : (
+          <div className="space-y-5">
+            {demoError && (
+              <div className="p-3 rounded-lg border border-red-300 bg-red-50 text-xs text-rust-300">
+                {demoError}
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <div className="text-[11px] font-mono uppercase text-brass-300">
+                Demo Videos ({demoFiles.videos.length})
+              </div>
+              {demoFiles.videos.length === 0 ? (
+                <p className="text-xs text-bone-400">No clips found in demo_videos/.</p>
+              ) : (
+                <div className="space-y-2">
+                  {demoFiles.videos.map((item) => (
+                    <div key={item.name} className="glass-subtle p-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-mono font-semibold text-bone-100 truncate">{item.name}</div>
+                        <div className="text-[11px] text-bone-300 mt-0.5">{item.description} · {formatBytes(item.size)}</div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!!runningDemoName}
+                        onClick={() => handleRunDemo('video', item.name)}
+                        className="btn-primary py-1.5 px-3 text-xs shrink-0"
+                      >
+                        {runningDemoName === item.name ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                        {runningDemoName === item.name ? 'Running...' : 'Analyze'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[11px] font-mono uppercase text-brass-300">
+                Demo Audios ({demoFiles.audios.length})
+              </div>
+              {demoFiles.audios.length === 0 ? (
+                <p className="text-xs text-bone-400">No files found in demo_audios/.</p>
+              ) : (
+                <div className="space-y-2">
+                  {demoFiles.audios.map((item) => (
+                    <div key={item.name} className="glass-subtle p-3 flex items-center justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs font-mono font-semibold text-bone-100 truncate">{item.name}</div>
+                        <div className="text-[11px] text-bone-300 mt-0.5">{item.description} · {formatBytes(item.size)}</div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={!!runningDemoName}
+                        onClick={() => handleRunDemo('audio', item.name)}
+                        className="btn-secondary py-1.5 px-3 text-xs shrink-0"
+                      >
+                        {runningDemoName === item.name ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5" />}
+                        {runningDemoName === item.name ? 'Running...' : 'Analyze'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
 
       {loadingHistory ? (
         <div className="glass-panel p-14 flex items-center justify-center gap-3 text-bone-200">
@@ -214,13 +353,13 @@ export default function VideoAnalysis() {
                   }}
                 />
                 <Upload className="w-8 h-8 text-bone-200 mx-auto mb-3" />
-                <div className="font-display font-semibold text-white">
+                <div className="font-display font-semibold text-slate-900">
                   {audioFile ? audioFile.name : 'Choose an audio or video file for spectral analysis'}
                 </div>
                 <p className="text-xs text-bone-300 mt-1">Supports WAV, MP3, M4A, OGG, FLAC, or video containers.</p>
               </label>
 
-              {error && <div className="text-xs text-rust-300 bg-rust-500/10 border border-rust-400/30 rounded-xl p-3">{error}</div>}
+              {error && <div className="text-xs text-rust-300 bg-red-50 border border-red-300 rounded-xl p-3">{error}</div>}
 
               <div className="flex justify-end">
                 <button
@@ -239,7 +378,7 @@ export default function VideoAnalysis() {
             <div className="space-y-4">
               <div className="flex items-center justify-between glass-panel p-4">
                 <div>
-                  <h3 className="font-display font-semibold text-white">{result.filename}</h3>
+                  <h3 className="font-display font-semibold text-slate-900">{result.filename}</h3>
                   <p className="text-xs text-bone-300">{result.overall_classification}</p>
                 </div>
                 <ReportButton analysisId={result.id} filename={result.filename} />

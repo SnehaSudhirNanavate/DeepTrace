@@ -23,20 +23,20 @@ export default function Sidebar({ open, onClose }) {
     <>
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
           onClick={onClose}
         />
       )}
 
       <aside
-        className={`fixed lg:sticky top-14 left-0 z-50 h-[calc(100vh-3.5rem)] w-60 shrink-0 border-r border-[#2b2a25] bg-navy-950 transition-transform duration-200 flex flex-col justify-between p-3.5 ${
+        className={`fixed lg:sticky top-14 left-0 z-50 h-[calc(100vh-3.5rem)] w-60 shrink-0 border-r border-slate-200 bg-navy-950 transition-transform duration-200 flex flex-col justify-between p-3.5 ${
           open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div>
           <div className="flex items-center justify-between px-2 mb-3 lg:hidden">
             <span className="text-[11px] font-mono text-bone-300 uppercase tracking-wider">Workspace</span>
-            <button onClick={onClose} className="p-1 text-bone-300 hover:text-white">
+            <button onClick={onClose} className="p-1 text-bone-300 hover:text-slate-900">
               <X className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
@@ -53,8 +53,8 @@ export default function Sidebar({ open, onClose }) {
                 className={({ isActive }) =>
                   `flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#24231e] text-white border border-[#35342d]'
-                      : 'text-bone-300 hover:text-bone-100 hover:bg-[#1a1a17] border border-transparent'
+                      ? 'bg-slate-100 text-slate-900 border border-slate-200'
+                      : 'text-bone-300 hover:text-bone-100 hover:bg-slate-100 border border-transparent'
                   }`
                 }
               >
@@ -72,7 +72,7 @@ export default function Sidebar({ open, onClose }) {
           </nav>
         </div>
 
-        <div className="rounded-lg border border-[#262520] bg-navy-900/70 p-3">
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3">
           <div className="flex items-center gap-2 text-bone-100 text-xs font-medium mb-1">
             <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" strokeWidth={1.75} />
             <span>Screening Scope</span>

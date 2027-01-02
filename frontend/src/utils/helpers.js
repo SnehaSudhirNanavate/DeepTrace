@@ -43,10 +43,10 @@ export function getClassificationMeta(classification) {
       label: 'LIKELY AUTHENTIC',
       shortLabel: 'Likely Authentic',
       color: 'text-sage-300',
-      border: 'border-sage-400/40',
-      bg: 'bg-sage-500/15',
+      border: 'border-emerald-300',
+      bg: 'bg-emerald-50',
       bar: 'bg-sage-400',
-      hex: '#6f9e83',
+      hex: '#16a34a',
     }
   }
   if (classification && classification.includes('SUSPICIOUS')) {
@@ -54,32 +54,32 @@ export function getClassificationMeta(classification) {
       label: 'SUSPICIOUS / POTENTIALLY MANIPULATED',
       shortLabel: 'Suspicious',
       color: 'text-rust-300',
-      border: 'border-rust-400/40',
-      bg: 'bg-rust-500/15',
+      border: 'border-red-300',
+      bg: 'bg-red-50',
       bar: 'bg-rust-400',
-      hex: '#c45f55',
+      hex: '#dc2626',
     }
   }
   return {
     label: 'INCONCLUSIVE',
     shortLabel: 'Inconclusive',
-    color: 'text-amber-300',
-    border: 'border-amber-400/40',
-    bg: 'bg-amber-500/15',
+    color: 'text-amber-800',
+    border: 'border-amber-300',
+    bg: 'bg-amber-50',
     bar: 'bg-amber-400',
-    hex: '#c89b52',
+    hex: '#0f766e',
   }
 }
 
 export function getScoreColor(score) {
   if (score === null || score === undefined) return 'text-bone-300'
   if (score >= 70) return 'text-sage-300'
-  if (score >= 52) return 'text-amber-300'
+  if (score >= 52) return 'text-amber-800'
   return 'text-rust-300'
 }
 
 export function getScoreBarColor(score) {
-  if (score === null || score === undefined) return 'bg-[#45433b]'
+  if (score === null || score === undefined) return 'bg-slate-300'
   if (score >= 70) return 'from-sage-500 to-brass-400'
   if (score >= 52) return 'from-amber-500 to-yellow-400'
   return 'from-rust-500 to-orange-400'
